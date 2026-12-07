@@ -1,0 +1,376 @@
+<!doctype html>
+<!--
+  Copyright (C) 2026 contributors to the Chemical Dispenser Simulator.
+  Modified for the standalone Chemical Dispenser Simulator on 2026-12-07.
+  This application contains reaction data and reaction-handling logic adapted from CM-SS13.
+  The adapted work is distributed under the GNU Affero General Public License version 3 (AGPL-3.0).
+-->
+
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chemical Dispenser</title>
+<style>
+:root{--bg:#f5f5f2;--cd:#fff;--tx:#1b1b1a;--mu:#6b6b66;--bd:#d8d8d1;--ac:#2f6f4f;--on:#fff;--wr:#9a5600;--chem-placeholder:#85857e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151615;--cd:#202220;--tx:#ecece7;--mu:#9b9b94;--bd:#383b38;--ac:#6cc79a;--on:#0d1a12;--wr:#e6a84d;--chem-placeholder:#85857e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151615;--cd:#202220;--tx:#ecece7;--mu:#9b9b94;--bd:#383b38;--ac:#6cc79a;--on:#0d1a12;--wr:#e6a84d;--chem-placeholder:#85857e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.35 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+.w{max-width:1120px;margin:0 auto;padding:12px}
+h1{font-size:19px;margin:4px 0 10px}h2{font-size:15px;margin:0 0 8px}
+button,input,select{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--bd);border-radius:7px;padding:7px;cursor:pointer}
+button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+button:disabled{opacity:.32;cursor:default}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:9px;padding:10px;margin:8px 0}
+.mu{color:var(--mu);font-size:12px}.wr{color:var(--wr);font-size:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.top input{width:72px;padding:4px}
+.meter{height:10px;background:var(--bd);border-radius:4px;overflow:hidden;margin:7px 0}.meter i{display:block;height:100%;background:var(--ac);transition:width .2s}
+.bar{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.lbl{margin:7px 0 4px}
+.sm{padding:4px 8px;font-size:12px}
+.tabs{display:flex;gap:6px;margin:2px 0 8px}.tabs button{flex:1}
+.chem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.chem-btn{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0;padding:7px 6px;font-size:12px;font-weight:650;letter-spacing:.02em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chem-dot{display:inline-block;width:9px;height:9px;min-width:9px;background:var(--chem-placeholder);border:1px solid var(--bd);border-radius:1px}
+.chem-list{margin-top:7px;border-top:1px solid var(--bd)}
+.chem-row{padding:7px 0;border-bottom:1px solid var(--bd)}.chem-row:last-child{border-bottom:0}
+.chem-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.chem-name{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:650;letter-spacing:.02em}
+.chem-vol{font-size:12px;white-space:nowrap;color:var(--mu);font-variant-numeric:tabular-nums}
+.chem-actions{display:flex;gap:3px;flex-wrap:wrap}
+.chem-actions button{min-width:28px;padding:3px 5px;font-size:11px;border-radius:4px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px;align-items:start}
+.main-col,.stash-col{min-width:0}.stash-col{display:grid;gap:8px;align-content:start}
+.size-select,.target-select{max-width:100%;padding:5px 7px;font-size:12px}
+.container-card h2{margin-bottom:0}.container-summary{margin:5px 0 7px}
+.chem-list{margin-top:7px;border-top:1px solid var(--bd)}
+.destination{margin-top:9px;padding-top:8px;border-top:1px solid var(--bd)}
+.section-head{margin:12px 0 6px;font-size:13px;font-weight:750;letter-spacing:.04em}
+.premix-note{margin-top:6px}
+@media(max-width:820px){.workspace{grid-template-columns:1fr}.stash-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.stash-col{grid-template-columns:1fr}}
+.energy-rate{margin:5px 0 7px;font-size:12px;font-weight:700;letter-spacing:.07em}
+.footer{display:flex;justify-content:center;gap:8px;margin:12px 2px 4px;color:var(--mu);font-size:12px;font-weight:500;letter-spacing:.02em;text-align:center}
+.hist{max-height:300px;overflow:auto}.h{padding:6px 0;border-bottom:1px solid var(--bd)}.h:last-child{border:0}.h.r{border-left:3px solid var(--ac);padding-left:8px}
+@media(max-width:420px){.chem-grid{gap:4px}.chem-btn{font-size:10px;padding:7px 4px;gap:5px}.chem-actions button{min-width:25px;padding:3px 4px}.w{padding:8px}.size-select{font-size:11px}}
+
+.dispense-panel{background:#edf5ee;border:1px solid #b8cfbd;border-radius:9px;padding:10px;margin:8px 0;color:#203a27}
+.dispense-title{margin:0 0 8px;color:#315b3b;font-size:15px;font-weight:750;letter-spacing:.07em}
+.dispense-block{padding:9px 0;border-top:1px solid #c9ddcd}
+.dispense-block:first-of-type{border-top:0;padding-top:2px}
+.dispense-block h3{margin:0 0 8px;font-size:13px;font-weight:750;letter-spacing:.05em;color:#315b3b}
+.dispense-panel .chem-btn{background:#f8fcf8;border-color:#c5d8c8;color:#203a27}
+/* The active output beaker uses a separate, light medical-scrubs blue. */
+.beaker-panel{background:#eaf3f8;border-color:#b9cfdd;color:#203849}
+.beaker-panel h2{color:#315d77}
+.beaker-panel button,.beaker-panel select{background:#f7fbfe;border-color:#c2d6e2;color:#203849}
+.beaker-panel .meter{background:#d4e4ed}
+.beaker-panel .meter i{background:#76a9c5}
+.beaker-panel .chem-list,.beaker-panel .chem-row,.beaker-panel .destination{border-color:#c8dce7}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .dispense-panel{background:#1d2b21;border-color:#3b5b43;color:#e4f0e5}:root:not([data-theme="light"]) .dispense-title,:root:not([data-theme="light"]) .dispense-block h3{color:#a8d7af}:root:not([data-theme="light"]) .dispense-block{border-color:#385642}:root:not([data-theme="light"]) .dispense-panel .chem-btn{background:#26382b;border-color:#49654f;color:#e4f0e5}}
+:root[data-theme="dark"] .dispense-panel{background:#1d2b21;border-color:#3b5b43;color:#e4f0e5}
+:root[data-theme="dark"] .dispense-title,:root[data-theme="dark"] .dispense-block h3{color:#a8d7af}
+:root[data-theme="dark"] .dispense-block{border-color:#385642}
+:root[data-theme="dark"] .dispense-panel .chem-btn{background:#26382b;border-color:#49654f;color:#e4f0e5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .beaker-panel{background:#1e2d36;border-color:#3e5b6b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel h2{color:#a9d2e8}:root:not([data-theme="light"]) .beaker-panel button,:root:not([data-theme="light"]) .beaker-panel select{background:#263b47;border-color:#4b6a7b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel .meter{background:#344d5b}:root:not([data-theme="light"]) .beaker-panel .meter i{background:#78abc8}:root:not([data-theme="light"]) .beaker-panel .chem-list,:root:not([data-theme="light"]) .beaker-panel .chem-row,:root:not([data-theme="light"]) .beaker-panel .destination{border-color:#3e5b6b}}
+:root[data-theme="dark"] .beaker-panel{background:#1e2d36;border-color:#3e5b6b;color:#e2eef4}
+:root[data-theme="dark"] .beaker-panel h2{color:#a9d2e8}
+:root[data-theme="dark"] .beaker-panel button,:root[data-theme="dark"] .beaker-panel select{background:#263b47;border-color:#4b6a7b;color:#e2eef4}
+:root[data-theme="dark"] .beaker-panel .meter{background:#344d5b}
+:root[data-theme="dark"] .beaker-panel .meter i{background:#78abc8}
+:root[data-theme="dark"] .beaker-panel .chem-list,:root[data-theme="dark"] .beaker-panel .chem-row,:root[data-theme="dark"] .beaker-panel .destination{border-color:#3e5b6b}
+
+.legal-footer{margin:18px 0 8px;padding:12px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--mu);font-size:11px;line-height:1.55}
+.legal-footer .brand{text-align:center;color:var(--tx);font-size:12px;letter-spacing:.02em;margin:0 0 10px}
+.legal-footer h3{margin:0 0 8px;color:var(--tx);font-size:11px;letter-spacing:.07em;text-align:center}
+.legal-footer p{margin:6px 0}
+.legal-footer a{color:var(--ac);text-decoration:underline;text-underline-offset:2px}
+.legal-footer strong{color:var(--tx)}
+</style></head><body><div class="w">
+<div class="top"><h1>CHEMICAL DISPENSER</h1><button id="und" class="sm">↶ UNDO</button></div><div id="app"></div></div>
+<script>
+// ===== Chemical Dispenser configuration =====
+const DISPENSER_CHEMS=[
+  {id:'aluminum',name:'ALUMINIUM'},
+  {id:'carbon',name:'CARBON'},
+  {id:'carbon_dioxide',name:'CARBON DIOXIDE'},
+  {id:'chlorine',name:'CHLORINE'},
+  {id:'copper',name:'COPPER'},
+  {id:'ethanol',name:'ETHANOL'},
+  {id:'fluorine',name:'FLUORINE'},
+  {id:'hydrogen',name:'HYDROGEN'},
+  {id:'iodine',name:'IODINE'},
+  {id:'iron',name:'IRON'},
+  {id:'lithium',name:'LITHIUM'},
+  {id:'mercury',name:'MERCURY'},
+  {id:'nitrogen',name:'NITROGEN'},
+  {id:'oxygen',name:'OXYGEN'},
+  {id:'phosphorus',name:'PHOSPHORUS'},
+  {id:'potassium',name:'POTASSIUM'},
+  {id:'radium',name:'RADIUM'},
+  {id:'silicon',name:'SILICON'},
+  {id:'sodium',name:'SODIUM'},
+  {id:'sugar',name:'SUGAR'},
+  {id:'sulfur',name:'SULFUR'},
+  {id:'sulphuric acid',name:'SULPHURIC ACID'},
+  {id:'water',name:'WATER'}
+];
+const ADD_QTY=[5,10,15,20,30,40,60];
+const TAKE_QTY=[5,10,15,20,30,40,60];
+// CM13 baseline approximation: 10 charge per ~32 seconds (10/100 energy, cooldown 15, SSobj wait 2s).
+// Medbay storage scales with medic count; tune these after an in-game Gruntz measurement.
+const RECHARGE_AMOUNT=10;
+const RECHARGE_INTERVAL_MS=32000;
+const ENERGY_PER_UNIT=0.1; // 1 energy per 10u
+// ===== Recipes (extracted from cmss13; to be replaced with Gruntz data) =====
+const D=[{"i":"tofu","nm":"Tofu","ra":{"soymilk":10.0},"rc":{"enzyme":5.0},"n":1.0},{"i":"hot_coco","nm":"Hot Coco","ra":{"water":5.0,"coco":1.0},"r":"hot_coco","n":5.0},{"i":"soysauce","nm":"Soy Sauce","ra":{"soymilk":4.0,"sulphuric acid":1.0},"r":"soysauce","n":5.0},{"i":"condensedcapsaicin","nm":"Condensed Capsaicin","ra":{"capsaicin":2.0},"r":"condensedcapsaicin","rc":{"phoron":5.0},"n":1.0},{"i":"hotsauce","nm":"Hot Sauce","ra":{"capsaicin":2.0},"r":"hotsauce","rc":{"blackpepper":1.0},"n":1.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"souto_classic":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"souto_cherry":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"lemon_lime":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"grapejuice":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"blueraspberry":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"peach":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"cranberry":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"vanilla":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"pineapple":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"condensedcapsaicin":1.0,"machosauce":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"souto_cherry":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"lemon_lime":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"grapejuice":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"blueraspberry":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"peach":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"cranberry":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"vanilla":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"pineapple":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"water":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"machosauce":1.0,"weaksauce":1.0},"r":"machosauce","n":2.0},{"i":"machosauce","nm":"Macho Sauce","ra":{"water":1.0,"weaksauce":1.0},"r":"machosauce","n":2.0},{"i":"sodiumchloride","nm":"Sodium Chloride","ra":{"sodium":1.0,"chlorine":1.0},"r":"sodiumchloride","n":2.0},{"i":"immaturecheesewheel","nm":"Immature Cheesewheel","ra":{"milk":40.0},"rc":{"enzyme":5.0},"n":1.0},{"i":"synthmeat","nm":"synthmeat","ra":{"blood":5.0,"clonexadone":1.0},"n":1.0},{"i":"hot_ramen","nm":"Hot Ramen","ra":{"dry_ramen":3.0,"water":1.0},"r":"hot_ramen","n":3.0},{"i":"hell_ramen","nm":"Hell Ramen","ra":{"hot_ramen":6.0,"hotsauce":1.0},"r":"hell_ramen","n":6.0},{"i":"electrolyte_grape_beverage","nm":"Electrolyte Grape Beverage","ra":{"dehydrated_grape_beverage":1.0,"water":5.0},"r":"grapejuice","n":5.0},{"i":"electrolyte_orange_beverage","nm":"Electrolyte Orange Beverage","ra":{"electrolyte_orange_beverage":1.0,"water":5.0},"r":"orangejuice","n":5.0},{"i":"electrolyte_lemonlime_beverage","nm":"Electrolyte Lemon-Lime Beverage","ra":{"electrolyte_lemonlime_beverage":1.0,"water":5.0},"r":"lemon_lime","n":5.0},{"i":"hazelnut_beverage","nm":"Hazelnut Beverage","ra":{"hazelnut_beverage":1.0,"water":5.0},"r":"coco_drink_hazelnut","n":5.0},{"i":"chocolate_beverage","nm":"Chocolate Beverage","ra":{"chocolate_beverage":1.0,"water":5.0},"r":"coco_drink","n":5.0},{"i":"goldschlager","nm":"Goldschlager","ra":{"vodka":10.0,"gold":1.0},"r":"goldschlager","n":10.0},{"i":"patron","nm":"Patron","ra":{"tequila":10.0,"silver":1.0},"r":"patron","n":10.0},{"i":"bilk","nm":"Bilk","ra":{"milk":1.0,"beer":1.0},"r":"bilk","n":2.0},{"i":"icetea","nm":"Iced Tea","ra":{"tea":3.0,"ice":1.0},"r":"icetea","n":4.0},{"i":"tea","nm":"Tea","ra":{"tea_leaves":1.0,"water":1.0},"r":"tea","n":2.0},{"i":"icecoffee","nm":"Iced Coffee","ra":{"coffee":3.0,"ice":1.0},"r":"icecoffee","n":4.0},{"i":"nuka_cola","nm":"Nuka Cola","ra":{"cola":6.0,"uranium":1.0},"r":"nuka_cola","n":6.0},{"i":"moonshine","nm":"Moonshine","ra":{"nutriment":10.0},"r":"moonshine","rc":{"enzyme":5.0},"n":10.0},{"i":"moonshine","nm":"Moonshine","ra":{"plantmatter":10.0},"r":"moonshine","rc":{"enzyme":5.0},"n":10.0},{"i":"moonshine","nm":"Moonshine","ra":{"vegetable":10.0},"r":"moonshine","rc":{"enzyme":5.0},"n":10.0},{"i":"moonshine","nm":"Moonshine","ra":{"fruit":10.0},"r":"moonshine","rc":{"enzyme":5.0},"n":10.0},{"i":"moonshine","nm":"Moonshine","ra":{"mushroom":10.0},"r":"moonshine","rc":{"enzyme":5.0},"n":10.0},{"i":"moonshine","nm":"Moonshine","ra":{"bread":10.0},"r":"moonshine","rc":{"enzyme":5.0},"n":10.0},{"i":"grenadine","nm":"Grenadine Syrup","ra":{"berryjuice":10.0},"r":"grenadine","rc":{"enzyme":5.0},"n":10.0},{"i":"wine","nm":"Wine","ra":{"grapejuice":10.0},"r":"wine","rc":{"enzyme":5.0},"n":10.0},{"i":"pwine","nm":"Poison Wine","ra":{"poisonberryjuice":10.0},"r":"pwine","rc":{"enzyme":5.0},"n":10.0},{"i":"melonliquor","nm":"Melon Liquor","ra":{"watermelonjuice":10.0},"r":"melonliquor","rc":{"enzyme":5.0},"n":10.0},{"i":"bluecuracao","nm":"Blue Curacao","ra":{"orangejuice":10.0},"r":"bluecuracao","rc":{"enzyme":5.0},"n":10.0},{"i":"spacebeer","nm":"Space Beer","ra":{"cornoil":10.0},"r":"beer","rc":{"enzyme":5.0},"n":10.0},{"i":"vodka","nm":"Vodka","ra":{"potato":10.0},"r":"vodka","rc":{"enzyme":5.0},"n":10.0},{"i":"sake","nm":"Sake","ra":{"rice":10.0},"r":"sake","rc":{"enzyme":5.0},"n":10.0},{"i":"kahlua","nm":"Kahlua","ra":{"coffee":5.0,"sugar":5.0},"r":"kahlua","rc":{"enzyme":5.0},"n":5.0},{"i":"gintonic","nm":"Gin and Tonic","ra":{"gin":2.0,"tonic":1.0},"r":"gintonic","n":3.0},{"i":"cubalibre","nm":"Cuba Libre","ra":{"rum":2.0,"cola":1.0},"r":"cubalibre","n":3.0},{"i":"martini","nm":"Classic Martini","ra":{"gin":2.0,"vermouth":1.0},"r":"martini","n":3.0},{"i":"vodkamartini","nm":"Vodka Martini","ra":{"vodka":2.0,"vermouth":1.0},"r":"vodkamartini","n":3.0},{"i":"whiterussian","nm":"White Russian","ra":{"blackrussian":3.0,"cream":2.0},"r":"whiterussian","n":5.0},{"i":"whiskeycola","nm":"Whiskey Cola","ra":{"whiskey":2.0,"cola":1.0},"r":"whiskeycola","n":3.0},{"i":"screwdrivercocktail","nm":"Screwdriver","ra":{"vodka":2.0,"orangejuice":1.0},"r":"screwdrivercocktail","n":3.0},{"i":"bloodymary","nm":"Bloody Mary","ra":{"vodka":1.0,"tomatojuice":2.0,"limejuice":1.0},"r":"bloodymary","n":4.0},{"i":"gargleblaster","nm":"Pan-Galactic Gargle Blaster","ra":{"vodka":1.0,"gin":1.0,"whiskey":1.0,"cognac":1.0,"limejuice":1.0},"r":"gargleblaster","n":5.0},{"i":"bravebull","nm":"Brave Bull","ra":{"tequila":2.0,"kahlua":1.0},"r":"bravebull","n":3.0},{"i":"tequilasunrise","nm":"tequila Sunrise","ra":{"tequila":2.0,"orangejuice":1.0},"r":"tequilasunrise","n":3.0},{"i":"phoronspecial","nm":"Toxins Special","ra":{"rum":2.0,"vermouth":1.0,"phoron":2.0},"r":"phoronspecial","n":5.0},{"i":"doctordelight","nm":"The Doctor's Delight","ra":{"limejuice":1.0,"tomatojuice":1.0,"orangejuice":1.0,"cream":1.0,"tricordrazine":1.0},"r":"doctorsdelight","n":5.0},{"i":"irishcream","nm":"Irish Cream","ra":{"whiskey":2.0,"cream":1.0},"r":"irishcream","n":3.0},{"i":"manlydorf","nm":"The Manly Dorf","ra":{"ale":2.0,"beer":1.0},"r":"manlydorf","n":3.0},{"i":"hooch","nm":"Hooch","ra":{"sugar":1.0,"ethanol":2.0,"fuel":1.0},"r":"hooch","n":3.0},{"i":"irishcoffee","nm":"Irish Coffee","ra":{"irishcream":1.0,"coffee":1.0},"r":"irishcoffee","n":2.0},{"i":"b52","nm":"B-52","ra":{"irishcream":1.0,"kahlua":1.0,"cognac":1.0},"r":"b52","n":3.0},{"i":"atomicbomb","nm":"Atomic Bomb","ra":{"b52":10.0,"uranium":1.0},"r":"atomicbomb","n":10.0},{"i":"margarita","nm":"Margarita","ra":{"tequila":2.0,"limejuice":1.0},"r":"margarita","n":3.0},{"i":"longislandicedtea","nm":"Long Island Iced Tea","ra":{"vodka":1.0,"gin":1.0,"tequila":1.0,"cubalibre":1.0},"r":"longislandicedtea","n":4.0},{"i":"longislandicedtea","nm":"Long Island Iced Tea","ra":{"vodka":1.0,"gin":1.0,"tequila":1.0,"cubalibre":1.0},"r":"longislandicedtea","n":4.0},{"i":"threemileisland","nm":"Three Mile Island Iced Tea","ra":{"longislandicedtea":10.0,"uranium":1.0},"r":"threemileisland","n":10.0},{"i":"whiskeysoda","nm":"Whiskey Soda","ra":{"whiskey":2.0,"sodawater":1.0},"r":"whiskeysoda","n":3.0},{"i":"blackrussian","nm":"Black Russian","ra":{"vodka":3.0,"kahlua":2.0},"r":"blackrussian","n":5.0},{"i":"manhattan","nm":"Manhattan","ra":{"whiskey":2.0,"vermouth":1.0},"r":"manhattan","n":3.0},{"i":"manhattan_proj","nm":"Manhattan Project","ra":{"manhattan":10.0,"uranium":1.0},"r":"manhattan_proj","n":10.0},{"i":"vodkatonic","nm":"Vodka and Tonic","ra":{"vodka":2.0,"tonic":1.0},"r":"vodkatonic","n":3.0},{"i":"ginfizz","nm":"Gin Fizz","ra":{"gin":2.0,"sodawater":1.0,"limejuice":1.0},"r":"ginfizz","n":4.0},{"i":"bahama_mama","nm":"Bahama mama","ra":{"rum":2.0,"orangejuice":2.0,"limejuice":1.0,"ice":1.0},"r":"bahama_mama","n":6.0},{"i":"singulo","nm":"Singulo","ra":{"vodka":5.0,"wine":5.0,"radium":1.0},"r":"singulo","n":10.0},{"i":"alliescocktail","nm":"Allies Cocktail","ra":{"martini":1.0,"vodka":1.0},"r":"alliescocktail","n":2.0},{"i":"demonsblood","nm":"Demons Blood","ra":{"rum":1.0,"spacemountainwind":1.0,"blood":1.0,"dr_gibb":1.0},"r":"demonsblood","n":4.0},{"i":"booger","nm":"Booger","ra":{"cream":1.0,"banana":1.0,"rum":1.0,"watermelonjuice":1.0},"r":"booger","n":4.0},{"i":"antifreeze","nm":"Anti-freeze","ra":{"vodka":2.0,"cream":1.0,"ice":1.0},"r":"antifreeze","n":4.0},{"i":"barefoot","nm":"Barefoot","ra":{"berryjuice":1.0,"cream":1.0,"vermouth":1.0},"r":"barefoot","n":3.0},{"i":"grapesoda","nm":"Grape Soda","ra":{"grapejuice":2.0,"cola":1.0},"r":"grapesoda","n":3.0},{"i":"mojito","nm":"Mojito","ra":{"rum":1.0,"sugar":1.0,"limejuice":1.0,"sodawater":1.0},"r":"mojito","n":4.0},{"i":"sbiten","nm":"Sbiten","ra":{"vodka":10.0,"hotsauce":1.0},"r":"sbiten","n":10.0},{"i":"red_mead","nm":"Red Mead","ra":{"blood":1.0,"mead":1.0},"r":"red_mead","n":2.0},{"i":"mead","nm":"Mead","ra":{"sugar":1.0,"water":1.0},"r":"mead","rc":{"enzyme":5.0},"n":2.0},{"i":"iced_beer","nm":"Iced Beer","ra":{"beer":10.0,"frostoil":1.0},"r":"iced_beer","n":10.0},{"i":"iced_beer","nm":"Iced Beer","ra":{"beer":5.0,"ice":1.0},"r":"iced_beer","n":6.0},{"i":"grog","nm":"Grog","ra":{"rum":1.0,"water":1.0},"r":"grog","n":2.0},{"i":"soy_latte","nm":"Soy Latte","ra":{"coffee":1.0,"soymilk":1.0},"r":"soy_latte","n":2.0},{"i":"cafe_latte","nm":"Cafe Latte","ra":{"coffee":1.0,"milk":1.0},"r":"cafe_latte","n":2.0},{"i":"acidspit","nm":"Acid Spit","ra":{"wine":5.0,"sulphuric acid":1.0},"r":"acidspit","n":6.0},{"i":"amasec","nm":"Amasec","ra":{"iron":1.0,"wine":5.0,"vodka":5.0},"r":"amasec","n":10.0},{"i":"changelingsting","nm":"Changeling Sting","ra":{"screwdrivercocktail":1.0,"limejuice":1.0,"lemonjuice":1.0},"r":"changelingsting","n":5.0},{"i":"aloe","nm":"Aloe","ra":{"cream":1.0,"whiskey":1.0,"watermelonjuice":1.0},"r":"aloe","n":2.0},{"i":"andalusia","nm":"Andalusia","ra":{"rum":1.0,"whiskey":1.0,"lemonjuice":1.0},"r":"andalusia","n":3.0},{"i":"neurotoxin","nm":"Neurotoxin","ra":{"gargleblaster":1.0,"stoxin":1.0},"r":"neurotoxin","n":2.0},{"i":"snowwhite","nm":"Snow White","ra":{"beer":1.0,"lemon_lime":1.0},"r":"snowwhite","n":2.0},{"i":"irishcarbomb","nm":"Irish Car Bomb","ra":{"ale":1.0,"irishcream":1.0},"r":"irishcarbomb","n":2.0},{"i":"syndicatebomb","nm":"Syndicate Bomb","ra":{"beer":1.0,"whiskeycola":1.0},"r":"syndicatebomb","n":2.0},{"i":"erikasurprise","nm":"Erika Surprise","ra":{"ale":1.0,"limejuice":1.0,"whiskey":1.0,"banana":1.0,"ice":1.0},"r":"erikasurprise","n":5.0},{"i":"devilskiss","nm":"Devils Kiss","ra":{"blood":1.0,"kahlua":1.0,"rum":1.0},"r":"devilskiss","n":3.0},{"i":"hippiesdelight","nm":"Hippies Delight","ra":{"psilocybin":1.0,"gargleblaster":1.0},"r":"hippiesdelight","n":2.0},{"i":"bananahonk","nm":"Banana Honk","ra":{"banana":1.0,"cream":1.0,"sugar":1.0},"r":"bananahonk","n":3.0},{"i":"silencer","nm":"Silencer","ra":{"nothing":1.0,"cream":1.0,"sugar":1.0},"r":"silencer","n":3.0},{"i":"driestmartini","nm":"Driest Martini","ra":{"nothing":1.0,"gin":1.0},"r":"driestmartini","n":2.0},{"i":"lemonade","nm":"Lemonade","ra":{"lemonjuice":1.0,"sugar":1.0,"water":1.0},"r":"lemonade","n":3.0},{"i":"kiraspecial","nm":"Kira Special","ra":{"orangejuice":1.0,"limejuice":1.0,"sodawater":1.0},"r":"kiraspecial","n":2.0},{"i":"brownstar","nm":"Brown Star","ra":{"orangejuice":2.0,"cola":1.0},"r":"brownstar","n":2.0},{"i":"chocolate_milk","nm":"Chocolate Milk","ra":{"chocolatesyrup":1.0,"milk":4.0},"r":"chocolate_milk","n":5.0},{"i":"milkshake","nm":"Milkshake","ra":{"cream":1.0,"ice":2.0,"milk":2.0},"r":"milkshake","n":5.0},{"i":"chocolate_milkshake","nm":"Chocolate Milkshake","ra":{"cream":1.0,"ice":2.0,"chocolate_milk":2.0},"r":"chocolate_milkshake","n":5.0},{"i":"rewriter","nm":"Rewriter","ra":{"spacemountainwind":1.0,"coffee":1.0},"r":"rewriter","n":2.0},{"i":"suidream","nm":"Sui Dream","ra":{"space_up":2.0,"bluecuracao":1.0,"melonliquor":1.0},"r":"suidream","n":4.0},{"i":"eggnog","nm":"Eggnog","ra":{"sugar":1.0,"cream":1.0,"milk":2.0},"r":"eggnog","n":3.0},{"i":"spikedeggnog","nm":"Spiked Eggnog","ra":{"eggnog":2.0,"rum":1.0},"r":"spikedeggnog","n":3.0},{"i":"tricordrazine","nm":"Tricordrazine","ra":{"inaprovaline":1.0,"anti_toxin":1.0},"r":"tricordrazine","n":2.0,"m":0},{"i":"adrenaline","nm":"Epinephrine","ra":{"carbon":1.0,"nitrogen":1.0,"oxygen":1.0},"r":"adrenaline","n":2.0},{"i":"alkysine","nm":"Alkysine","ra":{"chlorine":1.0,"nitrogen":1.0,"anti_toxin":1.0},"r":"alkysine","n":2.0},{"i":"dexalin","nm":"Dexalin","ra":{"oxygen":2.0,"phoron":0.1},"r":"dexalin","rc":{"phoron":5.0},"n":1.0},{"i":"dermaline","nm":"Dermaline","ra":{"oxygen":1.0,"phosphorus":1.0,"kelotane":1.0},"r":"dermaline","n":3.0},{"i":"meralyne","nm":"Meralyne","ra":{"carbon":1.0,"water":1.0,"bicaridine":1.0},"r":"meralyne","n":3.0},{"i":"dexalinp","nm":"Dexalin Plus","ra":{"dexalin":1.0,"carbon":1.0,"iron":1.0},"r":"dexalinp","n":3.0},{"i":"bicaridine","nm":"Bicaridine","ra":{"inaprovaline":1.0,"carbon":1.0},"r":"bicaridine","n":2.0},{"i":"ryetalyn","nm":"Ryetalyn","ra":{"arithrazine":1.0,"carbon":1.0},"r":"ryetalyn","n":2.0},{"i":"cryoxadone","nm":"Cryoxadone","ra":{"dexalin":1.0,"water":1.0,"oxygen":1.0},"r":"cryoxadone","n":3.0},{"i":"clonexadone","nm":"Clonexadone","ra":{"cryoxadone":1.0,"sodium":1.0,"phoron":0.1},"r":"clonexadone","rc":{"phoron":5.0},"n":2.0},{"i":"spaceacillin","nm":"Spaceacillin","ra":{"cryptobiolin":1.0,"inaprovaline":1.0},"r":"spaceacillin","n":2.0},{"i":"imidazoline","nm":"imidazoline","ra":{"carbon":1.0,"hydrogen":1.0,"anti_toxin":1.0},"r":"imidazoline","n":2.0},{"i":"ethylredoxrazine","nm":"Ethylredoxrazine","ra":{"oxygen":1.0,"anti_toxin":1.0,"carbon":1.0},"r":"ethylredoxrazine","n":3.0},{"i":"ethanoloxidation","nm":"ethanoloxidation","ra":{"ethylredoxrazine":1.0,"ethanol":1.0},"r":"water","n":2.0},{"i":"sterilizine","nm":"Sterilizine","ra":{"ethanol":1.0,"anti_toxin":1.0,"chlorine":1.0},"r":"sterilizine","n":3.0},{"i":"inaprovaline","nm":"Inaprovaline","ra":{"oxygen":1.0,"carbon":1.0,"sugar":1.0},"r":"inaprovaline","n":3.0},{"i":"anti_toxin","nm":"Dylovene","ra":{"silicon":1.0,"potassium":1.0,"nitrogen":1.0},"r":"anti_toxin","n":3.0},{"i":"tramadol","nm":"Tramadol","ra":{"inaprovaline":1.0,"ethanol":1.0,"oxygen":1.0},"r":"tramadol","n":3.0},{"i":"paracetamol","nm":"Paracetamol","ra":{"tramadol":1.0,"nitrogen":1.0,"water":1.0},"r":"paracetamol","n":3.0},{"i":"oxycodone","nm":"Oxycodone","ra":{"ethanol":1.0,"tramadol":1.0},"r":"oxycodone","rc":{"phoron":1.0},"n":1.0},{"i":"leporazine","nm":"Leporazine","ra":{"silicon":1.0,"copper":1.0},"r":"leporazine","rc":{"phoron":5.0},"n":2.0},{"i":"arithrazine","nm":"Arithrazine","ra":{"anti_toxin":1.0,"phosphorus":1.0},"r":"arithrazine","n":2.0},{"i":"kelotane","nm":"Kelotane","ra":{"silicon":1.0,"carbon":1.0},"r":"kelotane","n":2.0},{"i":"peridaxon","nm":"Peridaxon","ra":{"bicaridine":2.0,"clonexadone":2.0},"r":"peridaxon","rc":{"phoron":5.0},"n":2.0},{"i":"methylphenidate","nm":"Methylphenidate","ra":{"mindbreaker":1.0,"hydrogen":1.0},"r":"methylphenidate","n":3.0},{"i":"citalopram","nm":"Citalopram","ra":{"mindbreaker":1.0,"carbon":1.0},"r":"citalopram","n":3.0},{"i":"paroxetine","nm":"Paroxetine","ra":{"mindbreaker":1.0,"oxygen":1.0,"inaprovaline":1.0},"r":"paroxetine","n":3.0},{"i":"potassium_hydroxide","nm":"potassium hydroxide","ra":{"water":1.0,"potassium":1.0},"r":"potassium_hydroxide","n":1.0,"th":0.0},{"i":"anfo","nm":"anfo","ra":{"ammonium_nitrate":2.0,"fuel":1.0},"r":"anfo","n":2.0,"th":60.001},{"i":"nitroglycerin","nm":"nitroglycerin","ra":{"glycerol":1.0,"pacid":1.0,"sulphuric acid":1.0},"r":"nitroglycerin","n":2.0,"th":5.001},{"i":"emp_pulse","nm":"EMP Pulse","ra":{"uranium":1.0,"iron":1.0},"n":2.0,"m":0},{"i":"pttoxin","nm":"Toxin","ra":{"paracetamol":1.0,"tramadol":1.0},"r":"pttoxin","n":2.0},{"i":"mutagen","nm":"Unstable mutagen","ra":{"radium":1.0,"phosphorus":1.0,"chlorine":1.0},"r":"mutagen","n":3.0},{"i":"stoxin","nm":"Soporific","ra":{"sugar":4.0,"chloralhydrate":1.0},"r":"stoxin","n":5.0},{"i":"chloralhydrate","nm":"Chloral Hydrate","ra":{"chlorine":3.0,"ethanol":1.0,"water":1.0},"r":"chloralhydrate","n":1.0},{"i":"iron_sulfate","nm":"Iron Sulfate","ra":{"iron":1.0,"sulphuric acid":5.0},"r":"iron_sulfate","n":1.0},{"i":"iron_phoride_sulfate","nm":"Iron Phoride Sulfate","ra":{"iron_sulfate":3.0,"phoron":1.0},"r":"iron_phoride_sulfate","n":1.0,"t":["FIRE"]},{"i":"sulphuric acid","nm":"Sulfuric acid","ra":{"hydrogen":2.0,"sulfur":1.0,"oxygen":4.0},"r":"sulphuric acid","n":1.0},{"i":"copper_sulfate","nm":"Copper Sulfate","ra":{"copper":2.0,"sulphuric acid":5.0},"r":"copper_sulfate","n":1.0,"t":["SMOKING"]},{"i":"ethanol","nm":"Ethanol","ra":{"hydrogen":6.0,"carbon":2.0,"oxygen":1.0},"r":"ethanol","n":1.0},{"i":"water","nm":"Water","ra":{"hydrogen":2.0,"oxygen":1.0},"r":"water","n":1.0},{"i":"thermite","nm":"Thermite","ra":{"aluminum":1.0,"iron":1.0,"oxygen":1.0},"r":"thermite","n":3.0},{"i":"lexorin","nm":"Lexorin","ra":{"phoron":1.0,"hydrogen":1.0,"nitrogen":1.0},"r":"lexorin","n":3.0},{"i":"space_drugs","nm":"Space Drugs","ra":{"mercury":1.0,"sugar":1.0,"lithium":1.0},"r":"space_drugs","n":3.0},{"i":"sleen","nm":"Sleen","ra":{"oxycodone":1.0,"souto_lime":1.0},"r":"sleen","n":2.0},{"i":"pacid","nm":"Polytrinic acid","ra":{"sulphuric acid":1.0,"chlorine":1.0,"potassium":1.0},"r":"pacid","n":3.0},{"i":"impedrezene","nm":"Impedrezene","ra":{"mercury":1.0,"oxygen":1.0,"sugar":1.0},"r":"impedrezene","n":2.0},{"i":"cryptobiolin","nm":"Cryptobiolin","ra":{"potassium":1.0,"oxygen":1.0,"sugar":1.0},"r":"cryptobiolin","n":3.0},{"i":"glycerol","nm":"Glycerol","ra":{"cornoil":3.0,"sulphuric acid":1.0},"r":"glycerol","n":1.0},{"i":"flash_powder","nm":"Flash powder","ra":{"aluminum":1.0,"potassium":1.0,"sulfur":1.0},"n":3.0,"t":["FIRE"],"m":0},{"i":"napalm","nm":"Napalm","ra":{"aluminum":1.0,"phoron":1.0,"sulphuric acid":1.0},"r":"napalm","n":1.0},{"i":"stickynapalm","nm":"Sticky-Napalm","ra":{"napalm":1.0,"fuel":1.0},"r":"stickynapalm","n":2.0},{"i":"highdamagenapalm","nm":"High-Combustion Napalm Fuel","ra":{"napalm":1.0,"chlorine trifluoride":1.0},"r":"highdamagenapalm","n":2.0},{"i":"chlorine trifluoride","nm":"Chlorine Trifluoride","ra":{"fluorine":3.0,"chlorine":1.0},"r":"chlorine trifluoride","n":3.0},{"i":"methane","nm":"Methane","ra":{"hydrogen":4.0,"carbon":1.0},"r":"methane","n":1.0},{"i":"formaldehyde","nm":"Formaldehyde","ra":{"methane":1.0,"oxygen":1.0,"phoron":1.0},"r":"formaldehyde","rc":{"silver":5.0},"n":3.0,"t":["SMOKING"]},{"i":"phenol_formaldehyde","nm":"Phenolformaldehyde","ra":{"formaldehyde":2.0,"phenol":1.0},"r":"phenol_formaldehyde","rc":{"methane":5.0},"n":3.0,"t":["ENDOTHERMIC"]},{"i":"paraformaldehyde","nm":"Paraformaldehyde","ra":{"formaldehyde":1.0,"frostoil":1.0},"r":"paraformaldehyde","n":1.0},{"i":"hexamine","nm":"Hexamine","ra":{"ammonia":2.0,"formaldehyde":3.0},"r":"hexamine","n":3.0,"t":["BUBBLING"]},{"i":"ammonium_nitrate","nm":"Ammonium Nitrate","ra":{"ammonia":1.0,"pacid":1.0},"r":"ammonium_nitrate","n":2.0},{"i":"octogen","nm":"Octogen","ra":{"hexamine":1.0,"pacid":1.0,"paraformaldehyde":1.0,"ammonium_nitrate":1.0},"r":"octogen","n":2.0},{"i":"cyclonite","nm":"Cyclonite","ra":{"hexamine":1.0,"pacid":1.0},"r":"cyclonite","n":1.0},{"i":"chemsmoke","nm":"Chemsmoke","ra":{"potassium":1.0,"sugar":1.0,"phosphorus":1.0},"n":0.4,"m":0},{"i":"potassium_chloride","nm":"Potassium Chloride","ra":{"sodiumchloride":1.0,"potassium":1.0},"r":"potassium_chloride","n":2.0,"t":["SMOKING"]},{"i":"potassium_chlorophoride","nm":"Potassium Chlorophoride","ra":{"potassium_chloride":1.0,"phoron":1.0,"chloralhydrate":1.0},"r":"potassium_chlorophoride","n":4.0,"t":["BUBBLING"]},{"i":"potassium_phorosulfate","nm":"Potassium Phorosulfate","ra":{"potassium_chlorophoride":1.0,"sulphuric acid":4.0},"r":"potassium_phorosulfate","n":1.0,"t":["ENDOTHERMIC"]},{"i":"zombiepowder","nm":"Zombie Powder","ra":{"carpotoxin":5.0,"stoxin":5.0,"copper":5.0},"r":"zombiepowder","n":2.0},{"i":"rezadone","nm":"Rezadone","ra":{"carpotoxin":1.0,"cryptobiolin":1.0,"copper":1.0},"r":"rezadone","n":3.0},{"i":"mindbreaker","nm":"Mindbreaker Toxin","ra":{"silicon":1.0,"hydrogen":1.0,"anti_toxin":1.0},"r":"mindbreaker","n":3.0},{"i":"lipozine","nm":"Lipozine","ra":{"sodiumchloride":1.0,"ethanol":1.0,"radium":1.0},"r":"lipozine","n":3.0},{"i":"solidphoron","nm":"Solid Phoron","ra":{"iron":5.0,"frostoil":5.0,"phoron":20.0},"n":1.0},{"i":"solidplastic","nm":"Plastic","ra":{"pacid":10.0,"plasticide":20.0},"n":1.0},{"i":"virusfood","nm":"Virus Food","ra":{"water":1.0,"milk":1.0,"oxygen":1.0},"r":"virusfood","n":3.0},{"i":"foam surfactant","nm":"Foam surfactant","ra":{"fluorine":2.0,"carbon":2.0,"sulphuric acid":1.0},"r":"fluorosurfactant","n":5.0},{"i":"stablefoam","nm":"Stabilized metallic foam","ra":{"fluorosurfactant":1.0,"iron":1.0,"sulphuric acid":1.0},"r":"stablefoam","n":1.0},{"i":"foam","nm":"Foam","ra":{"fluorosurfactant":1.0,"water":1.0},"n":2.0,"m":0},{"i":"metal_foam","nm":"Metal Foam","ra":{"aluminum":3.0,"foaming_agent":1.0,"pacid":1.0},"n":5.0},{"i":"foaming_agent","nm":"Foaming Agent","ra":{"lithium":1.0,"hydrogen":1.0},"r":"foaming_agent","n":1.0},{"i":"ammonia","nm":"Ammonia","ra":{"hydrogen":3.0,"nitrogen":1.0},"r":"ammonia","n":3.0},{"i":"diethylamine","nm":"Diethylamine","ra":{"ammonia":1.0,"ethanol":1.0},"r":"diethylamine","n":2.0},{"i":"cleaner","nm":"Space cleaner","ra":{"ammonia":1.0,"water":1.0,"sodiumchloride":1.0},"r":"cleaner","n":2.0},{"i":"dinitroaniline","nm":"Dinitroaniline","ra":{"ammonia":1.0,"sulphuric acid":1.0,"nitrogen":1.0},"r":"dinitroaniline","n":3.0},{"i":"plantbgone","nm":"Plant-B-Gone","ra":{"water":4.0,"toxin":1.0},"r":"plantbgone","n":5.0},{"i":"royalplasma","nm":"Royal plasma","ra":{"eggplasma":1.0,"xenobloodroyal":1.0},"r":"royalplasma","n":2.0},{"i":"antineurotoxin","nm":"Anti-Neurotoxin","ra":{"neurotoxinplasma":1.0,"royalplasma":1.0,"anti_toxin":1.0},"r":"antineurotoxin","n":1.0},{"i":"eggplasma","nm":"Egg plasma","ra":{"blood":10.0,"eggplasma":1.0},"r":"eggplasma","n":2.0},
+{"i":"coagulation_factor","nm":"Coagulex","ra":{"coagulation_factor":1.0,"iron":1.0,"sodium":1.0},"r":"coagulex","n":3.0},
+{"i":"ossein_extract","nm":"Osteracil","ra":{"ossein_extract":1.0,"phosphorus":1.0,"silicon":1.0},"r":"osteracil","n":3.0},
+{"i":"diethylamine","nm":"Ketamine","ra":{"diethylamine":1.0,"chlorine":1.0,"carbon":1.0},"r":"ketamine","n":3.0}];
+const BY={},NM={};
+D.forEach(x=>{for(const a in x.ra)(BY[a]=BY[a]||[]).push(x);if(x.r&&!NM[x.r])NM[x.r]=x.nm});
+// Supplementary shop names supplied for the Gruntz simulator; these do not yet have reaction definitions.
+Object.assign(NM,{aluminum:'Aluminium',carbon_dioxide:'Carbon Dioxide',chlorine:'Chlorine',copper:'Copper',ethanol:'Ethanol',fluorine:'Fluorine',hydrogen:'Hydrogen',iodine:'Iodine',iron:'Iron',lithium:'Lithium',mercury:'Mercury',nitrogen:'Nitrogen',oxygen:'Oxygen',phosphorus:'Phosphorus',potassium:'Potassium',radium:'Radium',silicon:'Silicon',sodium:'Sodium',sugar:'Sugar',sulfur:'Sulfur', 'sulphuric acid':'Sulphuric Acid',water:'Water',ossein_extract:'Ossein Extract',coagulation_factor:'Coagulation Factor'});
+DISPENSER_CHEMS.forEach(x=>{NM[x.id]=x.name});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=k=>esc(String(NM[k]||k).toUpperCase());
+const rd=x=>Math.round(x*1e4)/1e4;
+const FL={FIRE:'Fire',SMOKING:'Smoking',BUBBLING:'Bubbling',GLOWING:'Glowing'};
+const FN={FIRE:'smokes, then combusts unless water ≥ the output is present',SMOKING:'gives off chem smoke if the container is open',BUBBLING:'foam can splash nearby people',GLOWING:'spawns a chemical light'};
+const fmt=o=>Object.keys(o).map(k=>o[k]+' '+nm(k)).join(' + ');
+const isEndo=r=>(r.t||[]).includes('ENDOTHERMIC');
+
+// ----- state: containers {n,L:[[id,vol]],cap}; shared history H -----
+const mk=(n,cap,kind='beaker')=>({n,L:[],cap:cap===undefined?120:cap,kind});
+let C=[mk('Large Beaker',120,'output'),mk('Stash 1',120,'stash'),mk('Stash 2',120,'stash')],P=[],H=[],hid=0,tg=-1; // tg: -1 discard, -2 pinned, 0=output, 1-2=stashes
+let charge=100,unlimitedEnergy=false;
+const log=(t,h)=>H.push({id:++hid,t,h});
+// ----- reaction logic: mirrors cmss13 handle_reactions, per container -----
+const get=(S,k)=>{const e=S.L.find(x=>x[0]===k);return e?e[1]:0};
+const tot=S=>S.L.reduce((a,e)=>a+e[1],0);
+const prune=S=>{for(let i=S.L.length-1;i>=0;i--)if(S.L[i][1]<0.1)S.L.splice(i,1)};
+function add(S,k,a){prune(S);const put=Math.min(a,Math.max(S.cap-tot(S),0));
+  if(put>0){const e=S.L.find(x=>x[0]===k);if(e)e[1]=rd(e[1]+put);else S.L.push([k,rd(put)])}return put}
+function rem(S,k,a){const e=S.L.find(x=>x[0]===k);if(e)e[1]=rd(e[1]-a);prune(S)}
+function fire(S,r,m,step){
+  const used={},made={};let clip=false;
+  for(const x in r.ra){used[x]=rd(r.ra[x]*m);rem(S,x,used[x])}
+  if(r.r){const a=rd(r.n*m),p=add(S,r.r,a);made[r.r]=rd(p);if(p<a)clip=true}
+  for(const s in r.s||{}){const a=rd(r.n*r.s[s]*m),p=add(S,s,a);made[s]=rd((made[s]||0)+p);if(p<a)clip=true}
+  const out=rd((r.n||0)*m);
+  let h='<b>'+esc(String(r.nm||r.i).toUpperCase())+'</b> ×'+m+(step?' (endothermic step)':'')+' <span class="mu">in '+esc(S.n)+'</span><br><span class="mu">−'+fmt(used)+'<br>+'+(Object.keys(made).length?fmt(made):'nothing')+'</span>';
+  if(clip)h+='<br><span class="wr">⚠ Output cut off by capacity</span>';
+  if(!r.r)h+='<br><span class="wr">Effect-only reaction (EMP, foam, smoke…), effect not simulated</span>';
+  (r.t||[]).filter(f=>FL[f]).forEach(f=>h+='<br><span class="wr">⚠ '+FL[f]+': '+FN[f]+(f==='FIRE'&&get(S,'water')>=out?' (water present, so it settles)':'')+'</span>');
+  if(r.th!==undefined&&out>r.th)h+='<br><span class="wr">⚠ Volatile trigger: output '+out+' > threshold '+r.th+'</span>';
+  log('r',h);
+}
+function handle(S,depth){
+  let occ,g=0;const endo=[];
+  do{occ=false;
+    for(const id of S.L.map(e=>e[0])){
+      for(const r of BY[id]||[]){
+        let m=Infinity,ok=true;
+        for(const k in r.ra){const v=get(S,k);if(v<r.ra[k]){ok=false;break}m=Math.min(m,Math.floor(v/r.ra[k]))}
+        if(!ok)continue;
+        for(const k in r.rc||{})if(get(S,k)<r.rc[k]){ok=false;break}
+        if(!ok)continue;
+        if(isEndo(r)){if(!endo.includes(r))endo.push(r);continue}
+        fire(S,r,Math.max(m,1));occ=true;
+      }
+    }
+  }while(occ&&++g<200);
+  let ran=false;
+  for(const r of endo){
+    let n=0;
+    while(n<500){
+      let ok=true;
+      for(const k in r.ra)if(get(S,k)<r.ra[k]*2)ok=false;
+      for(const k in r.rc||{})if(get(S,k)<r.rc[k])ok=false;
+      if(!ok)break;fire(S,r,2,1);n++;ran=true;
+    }
+    if(!n)log('r','<b>'+esc(String(r.nm||r.i).toUpperCase())+'</b> <span class="mu">in '+esc(S.n)+'</span><br><span class="wr">Matched but stalled: needs ≥2× the recipe amounts</span>');
+  }
+  if(ran&&depth<20)handle(S,depth+1);
+}
+// ----- actions -----
+function doAdd(S,k,a){const put=add(S,k,a);
+  log('a','Added '+a+'u '+nm(k)+' to '+esc(S.n)+(put<a?' <span class="wr">(only '+rd(put)+'u fit)</span>':''));handle(S,0);return put}
+function dispenseChem(k,a){
+  const S=C[0],fit=Math.min(a,Math.max(S.cap-tot(S),0));
+  if(fit<=0){log('t','No room left in '+esc(S.n));return false}
+  const cost=fit*ENERGY_PER_UNIT;
+  if(!unlimitedEnergy&&charge+1e-9<cost){log('t','Not enough charge to dispense '+a+'u '+nm(k));return false}
+  const put=doAdd(S,k,a);
+  if(!unlimitedEnergy)charge=rd(Math.max(0,charge-put*ENERGY_PER_UNIT));
+  return true;
+}
+function pin(k,pre){if(P.includes(k))log('t',(pre||'')+nm(k)+' is already pinned');else{P.push(k);log('t',(pre?pre+'pinned ':'Pinned ')+nm(k))}}
+function move(ci,k,q){
+  const src=C[ci];if(tg===ci)return;const v=get(src,k);q=q==='all'?v:Math.min(q,v);
+  if(tg===-2){rem(src,k,q);pin(k,'Took '+rd(q)+'u from '+esc(src.n)+' and ');return}
+  if(tg<0){rem(src,k,q);log('t','Discarded '+rd(q)+'u '+nm(k)+' from '+esc(src.n));return}
+  const dst=C[tg],put=add(dst,k,q);rem(src,k,put);
+  log('t','Moved '+rd(put)+'u '+nm(k)+': '+esc(src.n)+' → '+esc(dst.n)+(put<q?' <span class="wr">(only that much fit)</span>':''));
+  handle(dst,0);
+}
+function pour(ci){
+  const src=C[ci];if(tg===ci)return;
+  if(tg===-2){const ks=src.L.map(e=>e[0]);src.L=[];ks.forEach(k=>pin(k));return}
+  if(tg<0){src.L=[];log('t',esc(src.n)+' emptied');return}
+  const dst=C[tg],moved=[];
+  src.L.map(e=>[e[0],e[1]]).forEach(([k,v])=>{const p=add(dst,k,v);rem(src,k,p);if(p>0)moved.push(rd(p)+'u '+nm(k))});
+  log('t','Poured '+esc(src.n)+' → '+esc(dst.n)+': '+(moved.join(', ')||'nothing fit'));
+  handle(dst,0);
+}
+
+if(typeof document!=='undefined'){
+  const $=s=>document.querySelector(s);
+  let addSz=ADD_QTY[0],U=[];
+  const SIZE_OPTIONS=[
+    {value:'60',label:'Beaker · 60u',name:'Beaker'},
+    {value:'120',label:'Large Beaker · 120u',name:'Large Beaker'},
+    {value:'500',label:'High-Capacity Beaker · 500u',name:'High-Capacity Beaker'},
+    {value:'inf',label:'Infinite Beaker',name:'Infinite Beaker'}
+  ];
+  const SHOP_CHEMS=[
+    {id:'ossein_extract',name:'OSSEIN EXTRACT'},
+    {id:'coagulation_factor',name:'COAGULATION FACTOR'}
+  ];
+  const PREMIXED_CHEMS=[
+    {id:'bicaridine',name:'BICARIDINE'},
+    {id:'anti_toxin',name:'DYLOVENE'},
+    {id:'dexalin',name:'DEXALIN'},
+    {id:'inaprovaline',name:'INAPROVALINE'},
+    {id:'kelotane',name:'KELOTANE'},
+    {id:'oxycodone',name:'OXYCODONE'},
+    {id:'peridaxon',name:'PERIDAXON'},
+    {id:'tramadol',name:'TRAMADOL'}
+  ];
+  const snap=()=>U.push(JSON.stringify({
+    C:C.map(c=>({...c,cap:Number.isFinite(c.cap)?c.cap:'Infinity'})),
+    P,charge,unlimitedEnergy,tg,last:hid
+  }));
+  const sz=(arr,cur,a)=>arr.map(v=>'<button class="sm'+(v===cur?' on':'')+'" data-'+a+'="'+v+'">'+v+'</button>').join('');
+  const capValue=cap=>Number.isFinite(cap)?String(cap):'inf';
+  const sizeName=cap=>SIZE_OPTIONS.find(x=>x.value===capValue(cap))?.name||'Beaker';
+  const sizeOptions=cap=>SIZE_OPTIONS.map(x=>'<option value="'+x.value+'"'+(x.value===capValue(cap)?' selected':'')+'>'+x.label+'</option>').join('');
+  const percent=(c)=>c.cap===Infinity?0:Math.min(100,tot(c)/c.cap*100);
+
+  function renderChemButtons(items,attr){
+    return '<div class="chem-grid">'+items.map(c=>'<button class="chem-btn" data-'+attr+'="'+esc(c.id)+'"><i class="chem-dot"></i><span>'+esc(c.name)+'</span></button>').join('')+'</div>';
+  }
+  function renderPinned(){
+    return '<div class="dispense-block"><div class="top"><h3>PINNED CHEMICALS</h3><button class="sm" id="cp"'+(P.length?'':' disabled')+'>CLEAR PINNED</button></div>'+
+      '<div class="mu">Pinned chemicals are unlimited. Selecting one adds the chosen amount to the output without using charge.</div>'+
+      (P.length?'<div class="chem-grid" style="margin-top:8px">'+P.map(k=>'<div class="bar" style="gap:3px;min-width:0"><button class="chem-btn" style="flex:1" data-pin="'+esc(k)+'"><i class="chem-dot"></i><span>'+nm(k)+'</span></button><button class="sm" data-unpin="'+esc(k)+'" aria-label="Unpin '+esc(k)+'">×</button></div>').join('')+'</div>':'<div class="mu" style="padding:9px 0">No pinned chemicals yet. Choose PINNED as the transfer target, then remove a chemical from a container.</div>')+
+      '</div>';
+  }
+  function renderContainer(i){
+    const c=C[i],t=tot(c),inf=c.cap===Infinity;
+    const title=i===0?'BEAKER':c.n.toUpperCase();
+    const targetLabel=tg===-2?'PIN ALL & EMPTY':tg<0?'EMPTY':'TRANSFER ALL → '+esc(C[tg]?.n||'');
+    const allDisabled=!c.L.length||tg===i;
+    const rows=c.L.length?c.L.map(([k,v])=>
+      '<div class="chem-row"><div class="chem-row-head"><span class="chem-name"><i class="chem-dot"></i>'+nm(k)+'</span><span class="chem-vol">'+rd(v)+'u</span></div><div class="chem-actions">'+
+      TAKE_QTY.map(q=>'<button data-c="'+i+'" data-k="'+esc(k)+'" data-rm="'+q+'"'+(v+1e-9<q||tg===i?' disabled':'')+'>'+q+'</button>').join('')+
+      '</div></div>').join(''):'<div class="mu" style="padding:8px 0">EMPTY</div>';
+    return '<div class="card container-card'+(i===0?' beaker-panel':'')+'"><div class="top"><h2>'+title+'</h2><select class="size-select" data-size="'+i+'" aria-label="'+(i===0?'Beaker size':c.n+' capacity')+'">'+sizeOptions(c.cap)+'</select></div>'+
+      '<div class="container-summary"><div class="meter"><i style="width:'+percent(c)+'%"></i></div><div class="top"><span class="mu">'+rd(t)+'u / '+(inf?'∞':c.cap+'u')+'</span><span class="mu">'+(inf?'INFINITE CAPACITY':Math.round(t/c.cap*100)+'% FULL')+'</span></div></div>'+
+      '<div class="chem-list">'+rows+'</div>'+
+      '<div class="destination"><div class="top"><span class="mu">'+(tg===-2?'Pin all contents':tg<0?'Empty contents':tg===i?'Choose another destination':'Transfer all to '+esc(C[tg]?.n||''))+'</span><button class="sm" data-pour="'+i+'"'+(allDisabled?' disabled':'')+'>'+targetLabel+'</button></div></div></div>';
+  }
+  function renderTarget(){
+    return '<div class="card"><div class="top"><div><h2>TRANSFER TARGET</h2><div class="mu">Applies to the amount buttons in the output and both stashes</div></div><select class="target-select" data-target="1">'+
+      '<option value="-1"'+(tg===-1?' selected':'')+'>Discard</option>'+
+      '<option value="-2"'+(tg===-2?' selected':'')+'>Pinned</option>'+
+      C.map((c,i)=>'<option value="'+i+'"'+(tg===i?' selected':'')+'>'+esc(i===0?'Beaker':c.n)+'</option>').join('')+
+      '</select></div></div>';
+  }
+  function draw(){
+    const chargeLabel=String(Number(charge.toFixed(1)));
+    let h='';
+    h+='<div class="card"><div class="top"><h2>ENERGY</h2><button class="sm'+(unlimitedEnergy?' on':'')+'" id="unlimited">UNLIMITED ENERGY: '+(unlimitedEnergy?'ON':'OFF')+'</button></div>'+
+      '<div class="energy-rate">1% ENERGY = 10u</div>'+
+      '<div class="meter"><i style="width:'+Math.max(0,Math.min(charge,100))+'%"></i></div>'+
+      '<div class="top"><span class="mu">CHARGE</span><strong>'+chargeLabel+'%</strong></div>'+
+      '</div>';
+
+    h+='<div class="workspace"><div class="main-col">';
+    h+='<section class="dispense-panel"><h2 class="dispense-title">DISPENSE</h2>';
+    h+='<div class="dispense-block dispense-amount"><div class="mu">AMOUNT PER CLICK</div><div class="bar lbl">'+sz(ADD_QTY,addSz,'as')+'</div></div>';
+    h+='<div class="dispense-block"><h3>BASE CHEMICALS</h3>'+renderChemButtons(DISPENSER_CHEMS,'chem')+'</div>';
+    h+='<div class="dispense-block"><h3>SHOP</h3>'+renderChemButtons(SHOP_CHEMS,'chem')+'</div>';
+    h+='<div class="dispense-block"><h3>PREMIXED MEDICATIONS</h3>'+renderChemButtons(PREMIXED_CHEMS,'chem')+'</div>';
+    h+=renderPinned();
+    h+='</section>';
+    h+=renderContainer(0);
+    h+=renderTarget();
+    h+='<div class="card"><div class="top"><h2>HISTORY</h2><button class="sm" id="hc"'+(H.length?'':' disabled')+'>CLEAR HISTORY</button></div><div class="hist">'+
+      (H.length?H.slice().reverse().map(e=>'<div class="h '+e.t+'">'+e.h+'</div>').join(''):'<div class="mu">Nothing yet.</div>')+'</div></div>';
+    h+='</div><aside class="stash-col"><div class="section-head">STASHES</div>'+renderContainer(1)+renderContainer(2)+'</aside></div>';
+    h+='<footer class="legal-footer">'+
+      '<div class="brand">Harvey Einstein Medical Systems Incorporated</div>'+
+      '<h3>PROJECT, COPYRIGHT &amp; LICENSE</h3>'+
+      '<p><strong>Unofficial fan-made project.</strong> This Chemical Dispenser Simulator is not affiliated with, endorsed by, or sponsored by CM-SS13 or its developers.</p>'+
+      '<p><strong>Copyright.</strong> Copyright &copy; 2026 contributors to the Chemical Dispenser Simulator. Copyright in CM-SS13 and its contributions remains with their respective authors and contributors.</p>'+
+      '<p><strong>Third-party attribution.</strong> This simulator contains reaction data and reaction-handling logic adapted from <a href="https://github.com/cmss13-devs/cmss13" target="_blank" rel="noopener noreferrer">CM-SS13</a>. The upstream project states that its code is licensed under the GNU Affero General Public License version 3 (AGPL-3.0), unless another notice applies.</p>'+
+      '<p><strong>License.</strong> This adapted simulator is distributed under the <a href="https://github.com/cmss13-devs/cmss13/blob/master/LICENSE-AGPLv3.txt" target="_blank" rel="noopener noreferrer">GNU Affero General Public License version 3 (AGPL-3.0)</a>. You may redistribute and modify it under that license. The linked page provides the complete license text.</p>'+
+      '<p><strong>Source code.</strong> The complete application is contained in this single HTML file, which is its corresponding source form. When hosting a modified version, make this exact source file freely available alongside the live application (for example, in the public repository used to publish the site).</p>'+
+      '<p><strong>No warranty.</strong> This program is provided in the hope that it will be useful, but <strong>WITHOUT ANY WARRANTY</strong>; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the AGPL-3.0 for the full terms.</p>'+
+      '<p><strong>Game-content disclaimer.</strong> Chemicals, recipes, medications and machine behaviour are fictional game mechanics. This simulator is not real-world chemistry, medical guidance, or instructions for laboratory or healthcare use.</p>'+
+      '<p>Copyright notices for third-party material remain with their respective rights holders.</p>'+
+      '</footer>';
+    $('#app').innerHTML=h;$('#und').disabled=!U.length;
+  }
+
+  $('#app').onclick=e=>{
+    const d=e.target.closest('[data-as],[data-chem],[data-c][data-k][data-rm],[data-pour],[data-pin],[data-unpin],#cp,#hc,#unlimited');
+    if(!d)return;const a=d.dataset;
+    if(a.as){addSz=+a.as;}
+    else if(a.chem!==undefined){snap();dispenseChem(a.chem,addSz);}
+    else if(a.pin!==undefined){snap();doAdd(C[0],a.pin,addSz);}
+    else if(a.unpin!==undefined){snap();P=P.filter(x=>x!==a.unpin);log('t','Unpinned '+nm(a.unpin));}
+    else if(a.c!==undefined){snap();move(+a.c,a.k,+a.rm);}
+    else if(a.pour!==undefined){snap();pour(+a.pour);}
+    else if(d.id==='unlimited'){snap();unlimitedEnergy=!unlimitedEnergy;log('t','Unlimited energy '+(unlimitedEnergy?'enabled':'disabled'));}
+    else if(d.id==='cp'){snap();P=[];log('t','Pinned list cleared');}
+    else if(d.id==='hc'){H=[];}
+    draw();
+  };
+  $('#app').onchange=e=>{
+    const target=e.target.dataset.target;
+    if(target!==undefined){tg=Number(e.target.value);draw();return;}
+    const i=e.target.dataset.size;
+    if(i===undefined)return;
+    const index=Number(i),container=C[index];
+    const selected=e.target.value==='inf'?Infinity:Number(e.target.value);
+    const previous=container.cap;
+    const contents=tot(container);
+    if(selected<contents){
+      const message=(index===0?'Changing the machine output container':'Changing '+container.n)+
+        ' to '+(selected===Infinity?'infinite':selected+'u')+' cannot hold its current '+rd(contents)+'u. Continuing will empty the entire container. Continue?';
+      if(!window.confirm(message)){e.target.value=capValue(previous);return;}
+      snap();container.L=[];
+      log('t','Emptied '+esc(container.n)+' because the selected capacity was smaller than its contents');
+    }else{
+      snap();
+    }
+    container.cap=selected;
+    if(index===0)container.n=sizeName(selected);
+    log('t','Changed '+(index===0?'machine output':container.n)+' capacity to '+(selected===Infinity?'∞':selected)+'u');
+    draw();
+  };
+  $('#und').onclick=()=>{
+    if(!U.length)return;
+    const s=JSON.parse(U.pop());
+    C=s.C.map(c=>({...c,cap:c.cap==='Infinity'?Infinity:c.cap}));P=s.P;charge=s.charge;unlimitedEnergy=s.unlimitedEnergy;tg=s.tg??-1;
+    H=H.filter(e=>e.id<=s.last);if(tg>=C.length)tg=-1;draw();
+  };
+  draw();
+  // This is the dispenser's normal automatic charge regeneration, not a startup sequence.
+  setInterval(()=>{
+    if(!unlimitedEnergy&&charge<100){charge=rd(Math.min(100,charge+RECHARGE_AMOUNT));draw();}
+  },RECHARGE_INTERVAL_MS);
+}
+if(typeof module!=='undefined')module.exports={P:()=>P,C:()=>C,H:()=>H,doAdd,dispenseChem,move,pour,setTg:v=>{tg=v},getCharge:()=>charge,getUnlimited:()=>unlimitedEnergy};
+</script></body></html>
