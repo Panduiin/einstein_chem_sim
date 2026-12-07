@@ -34,9 +34,15 @@ button:disabled{opacity:.32;cursor:default}
 .chem-list{margin-top:7px;border-top:1px solid var(--bd)}
 .chem-row{padding:7px 0;border-bottom:1px solid var(--bd)}.chem-row:last-child{border-bottom:0}
 .chem-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
-.chem-name{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:650;letter-spacing:.02em}
+.chem-name{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;font-weight:650;letter-spacing:.02em}
 .chem-vol{font-size:12px;white-space:nowrap;color:var(--mu);font-variant-numeric:tabular-nums}
+.beaker-panel .chem-vol{padding:2px 6px;border-radius:4px;background:#d4e7f1;color:#203849;font-size:14px;font-weight:800}
+.chem-pin{flex:none;padding:2px 3px;border-radius:4px;color:#85857e;line-height:1}
+.chem-pin svg{display:block;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.chem-pin[aria-pressed="true"]{color:var(--ac)}
+.chem-destination{color:var(--mu);font-size:11px;font-weight:650;white-space:nowrap}
 .chem-actions{display:flex;gap:3px;flex-wrap:wrap}
+.chem-actions .chem-destination{align-self:center}
 .chem-actions button{min-width:28px;padding:3px 5px;font-size:11px;border-radius:4px}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px;align-items:start}
 .main-col,.stash-col{min-width:0}.stash-col{display:grid;gap:8px;align-content:start}
@@ -71,22 +77,27 @@ button:disabled{opacity:.32;cursor:default}
 :root[data-theme="dark"] .dispense-title,:root[data-theme="dark"] .dispense-block h3{color:#a8d7af}
 :root[data-theme="dark"] .dispense-block{border-color:#385642}
 :root[data-theme="dark"] .dispense-panel .chem-btn{background:#26382b;border-color:#49654f;color:#e4f0e5}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .beaker-panel{background:#1e2d36;border-color:#3e5b6b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel h2{color:#a9d2e8}:root:not([data-theme="light"]) .beaker-panel button,:root:not([data-theme="light"]) .beaker-panel select{background:#263b47;border-color:#4b6a7b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel .meter{background:#344d5b}:root:not([data-theme="light"]) .beaker-panel .meter i{background:#78abc8}:root:not([data-theme="light"]) .beaker-panel .chem-list,:root:not([data-theme="light"]) .beaker-panel .chem-row,:root:not([data-theme="light"]) .beaker-panel .destination{border-color:#3e5b6b}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .beaker-panel{background:#1e2d36;border-color:#3e5b6b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel h2{color:#a9d2e8}:root:not([data-theme="light"]) .beaker-panel button,:root:not([data-theme="light"]) .beaker-panel select{background:#263b47;border-color:#4b6a7b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel .meter{background:#344d5b}:root:not([data-theme="light"]) .beaker-panel .meter i{background:#78abc8}:root:not([data-theme="light"]) .beaker-panel .chem-list,:root:not([data-theme="light"]) .beaker-panel .chem-row,:root:not([data-theme="light"]) .beaker-panel .destination{border-color:#3e5b6b}:root:not([data-theme="light"]) .beaker-panel .chem-vol{background:#344d5b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel .chem-pin{color:#9b9b94}:root:not([data-theme="light"]) .beaker-panel .chem-pin[aria-pressed="true"]{color:var(--ac)}}
 :root[data-theme="dark"] .beaker-panel{background:#1e2d36;border-color:#3e5b6b;color:#e2eef4}
 :root[data-theme="dark"] .beaker-panel h2{color:#a9d2e8}
 :root[data-theme="dark"] .beaker-panel button,:root[data-theme="dark"] .beaker-panel select{background:#263b47;border-color:#4b6a7b;color:#e2eef4}
 :root[data-theme="dark"] .beaker-panel .meter{background:#344d5b}
 :root[data-theme="dark"] .beaker-panel .meter i{background:#78abc8}
 :root[data-theme="dark"] .beaker-panel .chem-list,:root[data-theme="dark"] .beaker-panel .chem-row,:root[data-theme="dark"] .beaker-panel .destination{border-color:#3e5b6b}
+:root[data-theme="dark"] .beaker-panel .chem-vol{background:#344d5b;color:#e2eef4}
+:root[data-theme="dark"] .beaker-panel .chem-pin{color:#9b9b94}
+:root[data-theme="dark"] .beaker-panel .chem-pin[aria-pressed="true"]{color:var(--ac)}
+.container-card .chem-row .chem-row-head .chem-name .chem-pin{color:#85857e}
+.container-card .chem-row .chem-row-head .chem-name .chem-pin[aria-pressed="true"]{color:var(--ac)}
 
 .legal-footer{margin:18px 0 8px;padding:12px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--mu);font-size:11px;line-height:1.55}
-.legal-footer .brand{text-align:center;color:var(--tx);font-size:12px;letter-spacing:.02em;margin:0 0 10px}
+.masthead-brand{margin:-7px 0 10px;color:var(--mu);font-size:12px;letter-spacing:.02em}
 .legal-footer h3{margin:0 0 8px;color:var(--tx);font-size:11px;letter-spacing:.07em;text-align:center}
 .legal-footer p{margin:6px 0}
 .legal-footer a{color:var(--ac);text-decoration:underline;text-underline-offset:2px}
 .legal-footer strong{color:var(--tx)}
 </style></head><body><div class="w">
-<div class="top"><h1>CHEMICAL DISPENSER</h1><button id="und" class="sm">↶ UNDO</button></div><div id="app"></div></div>
+<div class="top"><h1>CHEMICAL DISPENSER</h1><button id="und" class="sm">↶ UNDO</button></div><div class="masthead-brand">Harvey Einstein Medical Simulation Systems Incorporated</div><div id="app"></div></div>
 <script>
 // ===== Chemical Dispenser configuration =====
 const DISPENSER_CHEMS=[
@@ -136,12 +147,12 @@ const nm=k=>esc(String(NM[k]||k).toUpperCase());
 const rd=x=>Math.round(x*1e4)/1e4;
 const FL={FIRE:'Fire',SMOKING:'Smoking',BUBBLING:'Bubbling',GLOWING:'Glowing'};
 const FN={FIRE:'smokes, then combusts unless water ≥ the output is present',SMOKING:'gives off chem smoke if the container is open',BUBBLING:'foam can splash nearby people',GLOWING:'spawns a chemical light'};
-const fmt=o=>Object.keys(o).map(k=>o[k]+' '+nm(k)).join(' + ');
+const fmtDelta=(o,sign)=>Object.keys(o).map(k=>sign+o[k]+' '+nm(k)).join(' · ');
 const isEndo=r=>(r.t||[]).includes('ENDOTHERMIC');
 
 // ----- state: containers {n,L:[[id,vol]],cap}; shared history H -----
 const mk=(n,cap,kind='beaker')=>({n,L:[],cap:cap===undefined?120:cap,kind});
-let C=[mk('Large Beaker',120,'output'),mk('Stash 1',120,'stash'),mk('Stash 2',120,'stash')],P=[],H=[],hid=0,tg=-1; // tg: -1 discard, -2 pinned, 0=output, 1-2=stashes
+let C=[mk('Large Beaker',120,'output'),mk('Stash 1',120,'stash'),mk('Stash 2',120,'stash')],P=[],H=[],hid=0,tg=-1; // tg: -1 discard, 0=output, 1-2=stashes
 let charge=100,unlimitedEnergy=false;
 const log=(t,h)=>H.push({id:++hid,t,h});
 // ----- reaction logic: mirrors cmss13 handle_reactions, per container -----
@@ -157,7 +168,7 @@ function fire(S,r,m,step){
   if(r.r){const a=rd(r.n*m),p=add(S,r.r,a);made[r.r]=rd(p);if(p<a)clip=true}
   for(const s in r.s||{}){const a=rd(r.n*r.s[s]*m),p=add(S,s,a);made[s]=rd((made[s]||0)+p);if(p<a)clip=true}
   const out=rd((r.n||0)*m);
-  let h='<b>'+esc(String(r.nm||r.i).toUpperCase())+'</b> ×'+m+(step?' (endothermic step)':'')+' <span class="mu">in '+esc(S.n)+'</span><br><span class="mu">−'+fmt(used)+'<br>+'+(Object.keys(made).length?fmt(made):'nothing')+'</span>';
+  let h='<b>'+esc(String(r.nm||r.i).toUpperCase())+'</b> ×'+m+(step?' (endothermic step)':'')+' <span class="mu">in '+esc(S.n)+'</span><br><span class="mu">CONSUMED: '+(Object.keys(used).length?fmtDelta(used,'−'):'nothing')+'<br>PRODUCED: '+(Object.keys(made).length?fmtDelta(made,'+'):'nothing')+'</span>';
   if(clip)h+='<br><span class="wr">⚠ Output cut off by capacity</span>';
   if(!r.r)h+='<br><span class="wr">Effect-only reaction (EMP, foam, smoke…), effect not simulated</span>';
   (r.t||[]).filter(f=>FL[f]).forEach(f=>h+='<br><span class="wr">⚠ '+FL[f]+': '+FN[f]+(f==='FIRE'&&get(S,'water')>=out?' (water present, so it settles)':'')+'</span>');
@@ -207,7 +218,6 @@ function dispenseChem(k,a){
 function pin(k,pre){if(P.includes(k))log('t',(pre||'')+nm(k)+' is already pinned');else{P.push(k);log('t',(pre?pre+'pinned ':'Pinned ')+nm(k))}}
 function move(ci,k,q){
   const src=C[ci];if(tg===ci)return;const v=get(src,k);q=q==='all'?v:Math.min(q,v);
-  if(tg===-2){rem(src,k,q);pin(k,'Took '+rd(q)+'u from '+esc(src.n)+' and ');return}
   if(tg<0){rem(src,k,q);log('t','Discarded '+rd(q)+'u '+nm(k)+' from '+esc(src.n));return}
   const dst=C[tg],put=add(dst,k,q);rem(src,k,put);
   log('t','Moved '+rd(put)+'u '+nm(k)+': '+esc(src.n)+' → '+esc(dst.n)+(put<q?' <span class="wr">(only that much fit)</span>':''));
@@ -215,7 +225,6 @@ function move(ci,k,q){
 }
 function pour(ci){
   const src=C[ci];if(tg===ci)return;
-  if(tg===-2){const ks=src.L.map(e=>e[0]);src.L=[];ks.forEach(k=>pin(k));return}
   if(tg<0){src.L=[];log('t',esc(src.n)+' emptied');return}
   const dst=C[tg],moved=[];
   src.L.map(e=>[e[0],e[1]]).forEach(([k,v])=>{const p=add(dst,k,v);rem(src,k,p);if(p>0)moved.push(rd(p)+'u '+nm(k))});
@@ -262,27 +271,27 @@ if(typeof document!=='undefined'){
   function renderPinned(){
     return '<div class="dispense-block"><div class="top"><h3>PINNED CHEMICALS</h3><button class="sm" id="cp"'+(P.length?'':' disabled')+'>CLEAR PINNED</button></div>'+
       '<div class="mu">Pinned chemicals are unlimited. Selecting one adds the chosen amount to the output without using charge.</div>'+
-      (P.length?'<div class="chem-grid" style="margin-top:8px">'+P.map(k=>'<div class="bar" style="gap:3px;min-width:0"><button class="chem-btn" style="flex:1" data-pin="'+esc(k)+'"><i class="chem-dot"></i><span>'+nm(k)+'</span></button><button class="sm" data-unpin="'+esc(k)+'" aria-label="Unpin '+esc(k)+'">×</button></div>').join('')+'</div>':'<div class="mu" style="padding:9px 0">No pinned chemicals yet. Choose PINNED as the transfer target, then remove a chemical from a container.</div>')+
+      (P.length?'<div class="chem-grid" style="margin-top:8px">'+P.map(k=>'<div class="bar" style="gap:3px;min-width:0"><button class="chem-btn" style="flex:1" data-pin="'+esc(k)+'"><i class="chem-dot"></i><span>'+nm(k)+'</span></button><button class="sm" data-unpin="'+esc(k)+'" aria-label="Unpin '+esc(k)+'">×</button></div>').join('')+'</div>':'<div class="mu" style="padding:9px 0">No pinned chemicals yet. Use PIN beside any chemical in a container; pinning does not change its contents.</div>')+
       '</div>';
   }
   function renderContainer(i){
     const c=C[i],t=tot(c),inf=c.cap===Infinity;
     const title=i===0?'BEAKER':c.n.toUpperCase();
-    const targetLabel=tg===-2?'PIN ALL & EMPTY':tg<0?'EMPTY':'TRANSFER ALL → '+esc(C[tg]?.n||'');
+    const targetLabel=tg<0?'EMPTY':'TRANSFER ALL → '+esc(C[tg]?.n||'');
     const allDisabled=!c.L.length||tg===i;
     const rows=c.L.length?c.L.map(([k,v])=>
-      '<div class="chem-row"><div class="chem-row-head"><span class="chem-name"><i class="chem-dot"></i>'+nm(k)+'</span><span class="chem-vol">'+rd(v)+'u</span></div><div class="chem-actions">'+
+      '<div class="chem-row"><div class="chem-row-head"><span class="chem-name"><i class="chem-dot"></i>'+nm(k)+'<button class="chem-pin" data-pin-toggle="'+esc(k)+'" aria-label="'+(P.includes(k)?'Unpin ':'Pin ')+nm(k)+'" aria-pressed="'+(P.includes(k)?'true':'false')+'"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6l-1 4 2 2H4l2-2-1-4Zm3 6v6"/></svg></button></span><span class="chem-vol">'+rd(v)+'u</span></div><div class="chem-actions">'+
       TAKE_QTY.map(q=>'<button data-c="'+i+'" data-k="'+esc(k)+'" data-rm="'+q+'"'+(v+1e-9<q||tg===i?' disabled':'')+'>'+q+'</button>').join('')+
+      (i===0?'<span class="chem-destination">→ '+esc(tg<0?'DISCARD':tg===i?'BEAKER':C[tg].n.toUpperCase())+'</span>':'')+
       '</div></div>').join(''):'<div class="mu" style="padding:8px 0">EMPTY</div>';
     return '<div class="card container-card'+(i===0?' beaker-panel':'')+'"><div class="top"><h2>'+title+'</h2><select class="size-select" data-size="'+i+'" aria-label="'+(i===0?'Beaker size':c.n+' capacity')+'">'+sizeOptions(c.cap)+'</select></div>'+
       '<div class="container-summary"><div class="meter"><i style="width:'+percent(c)+'%"></i></div><div class="top"><span class="mu">'+rd(t)+'u / '+(inf?'∞':c.cap+'u')+'</span><span class="mu">'+(inf?'INFINITE CAPACITY':Math.round(t/c.cap*100)+'% FULL')+'</span></div></div>'+
       '<div class="chem-list">'+rows+'</div>'+
-      '<div class="destination"><div class="top"><span class="mu">'+(tg===-2?'Pin all contents':tg<0?'Empty contents':tg===i?'Choose another destination':'Transfer all to '+esc(C[tg]?.n||''))+'</span><button class="sm" data-pour="'+i+'"'+(allDisabled?' disabled':'')+'>'+targetLabel+'</button></div></div></div>';
+      '<div class="destination"><div class="top"><span class="mu">'+(tg<0?'Empty contents':tg===i?'Choose another destination':'Transfer all to '+esc(C[tg]?.n||''))+'</span><button class="sm" data-pour="'+i+'"'+(allDisabled?' disabled':'')+'>'+targetLabel+'</button></div></div></div>';
   }
   function renderTarget(){
-    return '<div class="card"><div class="top"><div><h2>TRANSFER TARGET</h2><div class="mu">Applies to the amount buttons in the output and both stashes</div></div><select class="target-select" data-target="1">'+
+    return '<div class="card"><div class="top"><div><h2>TRANSFER TARGET</h2><div class="mu">Applies to amount buttons in the output and both stashes. PIN actions are independent.</div></div><select class="target-select" data-target="1">'+
       '<option value="-1"'+(tg===-1?' selected':'')+'>Discard</option>'+
-      '<option value="-2"'+(tg===-2?' selected':'')+'>Pinned</option>'+
       C.map((c,i)=>'<option value="'+i+'"'+(tg===i?' selected':'')+'>'+esc(i===0?'Beaker':c.n)+'</option>').join('')+
       '</select></div></div>';
   }
@@ -309,7 +318,6 @@ if(typeof document!=='undefined'){
       (H.length?H.slice().reverse().map(e=>'<div class="h '+e.t+'">'+e.h+'</div>').join(''):'<div class="mu">Nothing yet.</div>')+'</div></div>';
     h+='</div><aside class="stash-col"><div class="section-head">STASHES</div>'+renderContainer(1)+renderContainer(2)+'</aside></div>';
     h+='<footer class="legal-footer">'+
-      '<div class="brand">Harvey Einstein Medical Systems Incorporated</div>'+
       '<h3>PROJECT, COPYRIGHT &amp; LICENSE</h3>'+
       '<p><strong>Unofficial fan-made project.</strong> This Chemical Dispenser Simulator is not affiliated with, endorsed by, or sponsored by CM-SS13 or its developers.</p>'+
       '<p><strong>Copyright.</strong> Copyright &copy; 2026 contributors to the Chemical Dispenser Simulator. Copyright in CM-SS13 and its contributions remains with their respective authors and contributors.</p>'+
@@ -324,11 +332,12 @@ if(typeof document!=='undefined'){
   }
 
   $('#app').onclick=e=>{
-    const d=e.target.closest('[data-as],[data-chem],[data-c][data-k][data-rm],[data-pour],[data-pin],[data-unpin],#cp,#hc,#unlimited');
+    const d=e.target.closest('[data-as],[data-chem],[data-c][data-k][data-rm],[data-pour],[data-pin],[data-pin-toggle],[data-unpin],#cp,#hc,#unlimited');
     if(!d)return;const a=d.dataset;
     if(a.as){addSz=+a.as;}
     else if(a.chem!==undefined){snap();dispenseChem(a.chem,addSz);}
     else if(a.pin!==undefined){snap();doAdd(C[0],a.pin,addSz);}
+    else if(a.pinToggle!==undefined){snap();if(P.includes(a.pinToggle)){P=P.filter(x=>x!==a.pinToggle);log('t','Unpinned '+nm(a.pinToggle));}else pin(a.pinToggle);}
     else if(a.unpin!==undefined){snap();P=P.filter(x=>x!==a.unpin);log('t','Unpinned '+nm(a.unpin));}
     else if(a.c!==undefined){snap();move(+a.c,a.k,+a.rm);}
     else if(a.pour!==undefined){snap();pour(+a.pour);}
