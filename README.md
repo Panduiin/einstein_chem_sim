@@ -2,10 +2,10 @@
 
 100% slop coded (but my slop code is better than other peoples slop code)
 
-##### Simulator here
+#### Simulator here
 https://panduiin.github.io/einstein_chem_sim/
 
-#### Still open:
+#### Still work in progress
 - More Containers
 - Colour coding
 - Proper charging speed
@@ -16,7 +16,7 @@ https://panduiin.github.io/einstein_chem_sim/
 
 
 
-##### Further Links:
+#### Further Links:
 
 Gruntz:
 https://ahwoo.com/app/118197/gruntz

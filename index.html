@@ -23,6 +23,10 @@ h1{font-size:19px;margin:4px 0 10px}h2,h3{font-size:15px;margin:0 0 8px}
 button,input,select{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--bd);border-radius:7px;padding:7px;cursor:pointer}
 button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 button:disabled{opacity:.32;cursor:default}
+@keyframes button-light-flash{0%{opacity:0}30%{opacity:.55}100%{opacity:0}}
+.button-flash-layer{position:fixed;z-index:1000;pointer-events:none;border-radius:7px;background:#fff;opacity:0}
+.button-flash-layer.flash{animation:button-light-flash 220ms ease-out}
+@media(prefers-reduced-motion:reduce){.button-flash-layer.flash{animation:none}}
 .card{background:var(--cd);border:1px solid var(--bd);border-radius:9px;padding:10px;margin:8px 0}
 .mu{color:var(--mu);font-size:12px}.wr{color:var(--wr);font-size:12px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -65,7 +69,27 @@ button:disabled{opacity:.32;cursor:default}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px;align-items:start}
 .main-col,.stash-col{min-width:0}
 .stash-col{display:grid;gap:8px;align-content:start}
-.size-select,.target-select{max-width:100%;padding:5px 7px;font-size:12px}
+.size-select{max-width:100%;padding:5px 7px;font-size:12px;appearance:auto}
+.target-buttons{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;min-width:0;margin-top:10px}
+.target-button{display:flex;flex:1 1 100px;align-items:center;justify-content:center;min-width:0;height:36px;box-sizing:border-box;overflow:hidden;padding:7px 9px;background:var(--target-bg);border-color:var(--target-border);color:var(--target-color);font-size:12px;font-weight:700;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.target-buttons>.target-discard{flex:0 0 42px;min-width:42px;padding:7px}
+.target-buttons>.target-discard svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.stash-targets{display:flex;flex:1 1 100px;gap:0;min-width:100px;overflow:hidden;border:1px solid var(--bd);border-radius:7px;background:var(--cd)}
+.stash-targets{height:36px;box-sizing:border-box}
+.stash-targets .target-button{flex:1 1 0;min-width:0;height:100%;padding:7px 4px;border:0;border-radius:0}
+.stash-targets .target-button+.target-button{border-left:1px solid var(--bd)}
+.target-button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px currentColor}
+.target-discard{--target-bg:repeating-linear-gradient(135deg,#fff1f0 0 8px,#ffe0dd 8px 16px);--target-border:#d88a85;--target-color:#8d302b}
+.target-stash{--target-bg:#f1f1ed;--target-border:#d8d8d1;--target-color:#55554f}
+.target-output{--target-bg:#eaf3f8;--target-border:#b9cfdd;--target-color:#315d77}
+.target-heater{--target-bg:#f8eded;--target-border:#e2c4c4;--target-color:#7d4141}
+.target-analyzer{--target-bg:#f1edf8;--target-border:#d2c5e1;--target-color:#5e4a7b}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .target-discard{--target-bg:repeating-linear-gradient(135deg,#493031 0 8px,#3e2829 8px 16px);--target-border:#805354;--target-color:#ffc4c0}:root:not([data-theme="light"]) .target-stash{--target-bg:#292b29;--target-border:#4b4d4b;--target-color:#d0d0ca}:root:not([data-theme="light"]) .target-output{--target-bg:#1e2d36;--target-border:#3e5b6b;--target-color:#a9d2e8}:root:not([data-theme="light"]) .target-heater{--target-bg:#342323;--target-border:#604444;--target-color:#e0aaaa}:root:not([data-theme="light"]) .target-analyzer{--target-bg:#2d2736;--target-border:#52455f;--target-color:#c7afe2}}
+:root[data-theme="dark"] .target-discard{--target-bg:repeating-linear-gradient(135deg,#493031 0 8px,#3e2829 8px 16px);--target-border:#805354;--target-color:#ffc4c0}
+:root[data-theme="dark"] .target-stash{--target-bg:#292b29;--target-border:#4b4d4b;--target-color:#d0d0ca}
+:root[data-theme="dark"] .target-output{--target-bg:#1e2d36;--target-border:#3e5b6b;--target-color:#a9d2e8}
+:root[data-theme="dark"] .target-heater{--target-bg:#342323;--target-border:#604444;--target-color:#e0aaaa}
+:root[data-theme="dark"] .target-analyzer{--target-bg:#2d2736;--target-border:#52455f;--target-color:#c7afe2}
 .container-card h2{margin-bottom:0}.container-summary{margin:5px 0 7px}
 .heater-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .heater-toggle{display:flex;align-items:center;gap:5px;padding:3px 6px;font-size:10px;font-weight:750;letter-spacing:.04em}
@@ -74,6 +98,13 @@ button:disabled{opacity:.32;cursor:default}
 .heater-temp-control{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--bd);border-radius:6px}
 .heater-temp-control button{padding:2px 6px;font-size:12px;line-height:1.2}
 .heater-temp-control output{min-width:48px;text-align:center;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.analyzer-controls{display:flex;align-items:center;gap:2px;margin-top:8px;padding:2px;border:1px solid var(--bd);border-radius:6px}
+.analyzer-controls button{flex:1;padding:2px 3px;font-size:11px;line-height:1.2;white-space:nowrap}
+.analyzer-controls output{min-width:50px;text-align:center;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.analyzer-section{margin-top:9px;padding-top:8px;border-top:1px solid var(--bd)}
+.analyzer-section h4{margin:0 0 6px;font-size:12px}
+.analyzer-amounts{display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+.add-stash{width:100%;margin:0;padding:6px 8px;font-size:12px;font-weight:750;letter-spacing:.04em}
 .chem-list{margin-top:7px;border-top:1px solid var(--bd)}
 .destination{margin-top:9px;padding-top:8px;border-top:1px solid var(--bd)}
 .premix-note{margin-top:6px}
@@ -104,6 +135,12 @@ button:disabled{opacity:.32;cursor:default}
 .heater-panel .heater-temp-control,.heater-panel .chem-list,.heater-panel .chem-row,.heater-panel .destination{border-color:#e2caca}
 .heater-panel .meter{background:#ecdada}
 .heater-panel .meter i{background:#c98080}
+.analyzer-panel{background:#f1edf8;border-color:#d2c5e1;color:#3b3348}
+.analyzer-panel h3{color:#5e4a7b}
+.analyzer-panel button,.analyzer-panel select{background:#faf8fe;border-color:#d8cde7;color:#3b3348}
+.analyzer-panel .analyzer-controls,.analyzer-panel .analyzer-section,.analyzer-panel .chem-list,.analyzer-panel .chem-row,.analyzer-panel .destination{border-color:#d8cde7}
+.analyzer-panel .meter{background:#e2d9ed}
+.analyzer-panel .meter i{background:#aa91c7}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .dispense-panel{background:#1d2b21;border-color:#3b5b43;color:#e4f0e5}:root:not([data-theme="light"]) .dispense-title,:root:not([data-theme="light"]) .dispense-block h4{color:#a8d7af}:root:not([data-theme="light"]) .dispense-block{border-color:#385642}:root:not([data-theme="light"]) .dispense-panel .chem-btn{background:#26382b;border-color:#49654f;color:#e4f0e5}}
 :root[data-theme="dark"] .dispense-panel{background:#1d2b21;border-color:#3b5b43;color:#e4f0e5}
 :root[data-theme="dark"] .dispense-title,:root[data-theme="dark"] .dispense-block h4{color:#a8d7af}
@@ -111,6 +148,7 @@ button:disabled{opacity:.32;cursor:default}
 :root[data-theme="dark"] .dispense-panel .chem-btn{background:#26382b;border-color:#49654f;color:#e4f0e5}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .beaker-panel{background:#1e2d36;border-color:#3e5b6b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel h2{color:#a9d2e8}:root:not([data-theme="light"]) .beaker-panel button,:root:not([data-theme="light"]) .beaker-panel select{background:#263b47;border-color:#4b6a7b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel .meter{background:#344d5b}:root:not([data-theme="light"]) .beaker-panel .meter i{background:#78abc8}:root:not([data-theme="light"]) .beaker-panel .chem-list,:root:not([data-theme="light"]) .beaker-panel .chem-row,:root:not([data-theme="light"]) .beaker-panel .destination{border-color:#3e5b6b}:root:not([data-theme="light"]) .beaker-panel .chem-vol{background:#344d5b;color:#e2eef4}:root:not([data-theme="light"]) .beaker-panel .chem-pin{color:#9b9b94}:root:not([data-theme="light"]) .beaker-panel .chem-pin[aria-pressed="true"]{color:var(--ac)}}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .heater-panel{background:#342323;border-color:#604444;color:#f0e2e2}:root:not([data-theme="light"]) .heater-panel h3{color:#e0aaaa}:root:not([data-theme="light"]) .heater-panel button,:root:not([data-theme="light"]) .heater-panel select{background:#422d2d;border-color:#674848;color:#f0e2e2}:root:not([data-theme="light"]) .heater-panel .heater-toggle[aria-pressed="true"]{color:#e49393;border-color:#b86c6c}:root:not([data-theme="light"]) .heater-panel .heater-temp-control,:root:not([data-theme="light"]) .heater-panel .chem-list,:root:not([data-theme="light"]) .heater-panel .chem-row,:root:not([data-theme="light"]) .heater-panel .destination{border-color:#604444}:root:not([data-theme="light"]) .heater-panel .meter{background:#503939}:root:not([data-theme="light"]) .heater-panel .meter i{background:#bd7777}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .analyzer-panel{background:#2d2736;border-color:#52455f;color:#eee8f5}:root:not([data-theme="light"]) .analyzer-panel h3{color:#c7afe2}:root:not([data-theme="light"]) .analyzer-panel button,:root:not([data-theme="light"]) .analyzer-panel select{background:#393044;border-color:#5f506c;color:#eee8f5}:root:not([data-theme="light"]) .analyzer-panel .analyzer-controls,:root:not([data-theme="light"]) .analyzer-panel .analyzer-section,:root:not([data-theme="light"]) .analyzer-panel .chem-list,:root:not([data-theme="light"]) .analyzer-panel .chem-row,:root:not([data-theme="light"]) .analyzer-panel .destination{border-color:#52455f}:root:not([data-theme="light"]) .analyzer-panel .meter{background:#463a53}:root:not([data-theme="light"]) .analyzer-panel .meter i{background:#a98dca}}
 :root[data-theme="dark"] .beaker-panel{background:#1e2d36;border-color:#3e5b6b;color:#e2eef4}
 :root[data-theme="dark"] .beaker-panel h2{color:#a9d2e8}
 :root[data-theme="dark"] .beaker-panel button,:root[data-theme="dark"] .beaker-panel select{background:#263b47;border-color:#4b6a7b;color:#e2eef4}
@@ -123,12 +161,19 @@ button:disabled{opacity:.32;cursor:default}
 :root[data-theme="dark"] .heater-panel .heater-temp-control,:root[data-theme="dark"] .heater-panel .chem-list,:root[data-theme="dark"] .heater-panel .chem-row,:root[data-theme="dark"] .heater-panel .destination{border-color:#604444}
 :root[data-theme="dark"] .heater-panel .meter{background:#503939}
 :root[data-theme="dark"] .heater-panel .meter i{background:#bd7777}
+:root[data-theme="dark"] .analyzer-panel{background:#2d2736;border-color:#52455f;color:#eee8f5}
+:root[data-theme="dark"] .analyzer-panel h3{color:#c7afe2}
+:root[data-theme="dark"] .analyzer-panel button,:root[data-theme="dark"] .analyzer-panel select{background:#393044;border-color:#5f506c;color:#eee8f5}
+:root[data-theme="dark"] .analyzer-panel .analyzer-controls,:root[data-theme="dark"] .analyzer-panel .analyzer-section,:root[data-theme="dark"] .analyzer-panel .chem-list,:root[data-theme="dark"] .analyzer-panel .chem-row,:root[data-theme="dark"] .analyzer-panel .destination{border-color:#52455f}
+:root[data-theme="dark"] .analyzer-panel .meter{background:#463a53}
+:root[data-theme="dark"] .analyzer-panel .meter i{background:#a98dca}
 :root[data-theme="dark"] .beaker-panel .chem-list,:root[data-theme="dark"] .beaker-panel .chem-row,:root[data-theme="dark"] .beaker-panel .destination{border-color:#3e5b6b}
 :root[data-theme="dark"] .beaker-panel .chem-vol{background:#344d5b;color:#e2eef4}
 :root[data-theme="dark"] .beaker-panel .chem-pin{color:#9b9b94}
 :root[data-theme="dark"] .beaker-panel .chem-pin[aria-pressed="true"]{color:var(--ac)}
 .container-card .chem-row .chem-row-head .chem-name .chem-pin{color:#85857e}
 .container-card .chem-row .chem-row-head .chem-name .chem-pin[aria-pressed="true"]{color:var(--ac)}
+.container-card .destination button.target-discard{width:76px;min-width:76px;flex:0 0 76px;box-sizing:border-box;text-align:center;white-space:nowrap;background:var(--target-bg);border-color:var(--target-border);color:var(--target-color)}
 
 .legal-footer{margin:18px 0 8px;padding:12px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--mu);font-size:11px;line-height:1.55}
 .legal-footer h3{margin:0 0 8px;color:var(--tx);font-size:11px;letter-spacing:.07em;text-align:center}
@@ -192,14 +237,16 @@ const HEATED_REACTION_PRODUCTS=new Set(['diethylamine','ketamine']);
 
 // ----- state: containers {n,L:[[id,vol]],cap}; shared history H -----
 const mk=(n,cap,kind='beaker')=>({n,L:[],cap:cap===undefined?120:cap,kind});
-let C=[mk('Large Beaker',120,'output'),mk('Stash 1',120,'stash'),mk('Stash 2',120,'stash'),mk('Heater',120,'heater')],P=[],H=[],hid=0,tg=-1; // tg: -1 discard, 0=output, 1-2=stashes, 3=heater
-let charge=100,creativeMode=false,creativeFeatures={pinned:true,energy:true,beakers:true},heaterOn=false,heaterTemp=20;
+const MAX_STASHES=3;
+let C=[mk('Output',120,'output'),mk('Heater',120,'heater'),mk('Chemical Analyzer',Infinity,'analyzer'),mk('Stash 1',120,'stash')],P=[],H=[],hid=0,tg=-1;
+let charge=100,creativeMode=false,creativeFeatures={pinned:true,energy:true,beakers:true},heaterOn=false,heaterTemp=20,analyzerAmount=1,pendingEmpty=-1;
+const findContainer=kind=>C.find(c=>c.kind===kind);
 const log=(t,h)=>H.push({id:++hid,t,h});
 // ----- reaction logic: mirrors cmss13 handle_reactions, per container -----
 const get=(S,k)=>{const e=S.L.find(x=>x[0]===k);return e?e[1]:0};
 const tot=S=>S.L.reduce((a,e)=>a+e[1],0);
 const creativeEnabled=feature=>creativeMode&&creativeFeatures[feature]===true;
-const capacityOf=S=>creativeEnabled('beakers')?Infinity:S.cap;
+const capacityOf=S=>(S.kind==='analyzer'||creativeEnabled('beakers'))?Infinity:S.cap;
 const prune=S=>{for(let i=S.L.length-1;i>=0;i--)if(S.L[i][1]<0.1)S.L.splice(i,1)};
 function add(S,k,a){prune(S);const put=Math.min(a,Math.max(capacityOf(S)-tot(S),0));
   if(put>0){const e=S.L.find(x=>x[0]===k);if(e)e[1]=rd(e[1]+put);else S.L.push([k,rd(put)])}return put}
@@ -277,11 +324,28 @@ function pour(ci){
 
 if(typeof document!=='undefined'){
   const $=s=>document.querySelector(s);
+  const flashLayer=document.createElement('span');
+  flashLayer.className='button-flash-layer';
+  document.body.appendChild(flashLayer);
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('button');
+    if(!button||button.disabled)return;
+    const rect=button.getBoundingClientRect();
+    flashLayer.style.left=rect.left+'px';
+    flashLayer.style.top=rect.top+'px';
+    flashLayer.style.width=rect.width+'px';
+    flashLayer.style.height=rect.height+'px';
+    flashLayer.classList.remove('flash');
+    void flashLayer.offsetWidth;
+    flashLayer.classList.add('flash');
+  },true);
   let addSz=ADD_QTY[0],U=[],creativeSettingsOpen=false;
   const SIZE_OPTIONS=[
-    {value:'60',label:'Beaker · 60u',name:'Beaker'},
-    {value:'120',label:'Large Beaker · 120u',name:'Large Beaker'},
-    {value:'500',label:'High-Capacity Beaker · 500u',name:'High-Capacity Beaker'}
+    {value:'beaker-60',capacity:60,label:'Beaker · 60u',name:'Beaker'},
+    {value:'large-beaker-120',capacity:120,label:'Large Beaker · 120u',name:'Large Beaker'},
+    {value:'empty-bloodbag-300',capacity:300,label:'Empty Bloodbag · 300u',name:'Empty Bloodbag'},
+    {value:'pressurized-canister-480',capacity:480,label:'Pressurized Canister · 480u',name:'Pressurized Canister'},
+    {value:'high-capacity-beaker-500',capacity:500,label:'High-Capacity Beaker · 500u',name:'High-Capacity Beaker'}
   ];
   const SHOP_CHEMS=[
     {id:'ossein_extract',name:'OSSEIN EXTRACT'},
@@ -304,12 +368,17 @@ if(typeof document!=='undefined'){
   ];
   const snap=()=>U.push(JSON.stringify({
     C:C.map(c=>({...c,cap:Number.isFinite(c.cap)?c.cap:'Infinity'})),
-    P,charge,creativeMode,creativeFeatures:{...creativeFeatures},tg,heaterOn,heaterTemp,last:hid
+    P,charge,creativeMode,creativeFeatures:{...creativeFeatures},tg,heaterOn,heaterTemp,analyzerAmount,last:hid
   }));
   const sz=(arr,cur,a)=>arr.map(v=>'<button class="sm'+(v===cur?' on':'')+'" data-'+a+'="'+v+'">'+v+'</button>').join('');
-  const capValue=cap=>Number.isFinite(cap)?String(cap):'inf';
-  const sizeName=cap=>SIZE_OPTIONS.find(x=>x.value===capValue(cap))?.name||'Beaker';
-  const sizeOptions=cap=>SIZE_OPTIONS.map(x=>'<option value="'+x.value+'"'+(x.value===capValue(cap)?' selected':'')+'>'+x.label+'</option>').join('');
+  const selectedSizeOption=(c,index)=>
+    SIZE_OPTIONS.find(x=>x.value===c.sizeId&&x.capacity===c.cap)||
+    (index===0?SIZE_OPTIONS.find(x=>x.capacity===c.cap&&x.name===c.n):null)||
+    SIZE_OPTIONS.find(x=>x.capacity===c.cap);
+  const sizeOptions=(c,index)=>{
+    const selected=selectedSizeOption(c,index);
+    return SIZE_OPTIONS.map(x=>'<option value="'+x.value+'"'+(x===selected?' selected':'')+'>'+x.label+'</option>').join('');
+  };
   const percent=(c)=>{const cap=capacityOf(c);return cap===Infinity?0:Math.min(100,tot(c)/cap*100)};
 
   function drawCreativeMenu(){
@@ -332,33 +401,73 @@ if(typeof document!=='undefined'){
       (P.length?'<div class="chem-grid" style="margin-top:8px">'+P.map(k=>'<div class="bar" style="gap:3px;min-width:0"><button class="chem-btn" style="flex:1" data-pin="'+esc(k)+'"><i class="chem-dot"></i><span>'+nm(k)+'</span></button><button class="sm" data-unpin="'+esc(k)+'" aria-label="Unpin '+esc(k)+'">×</button></div>').join('')+'</div>':'<div class="mu" style="padding:9px 0">No pinned chemicals yet. Click the pin icon next to a chemical in a container to add it here.</div>')+
       '</div>';
   }
+  function renderAnalyzerReadout(c){
+    const available=tot(c),sample=Math.min(analyzerAmount,available),scale=available>0?sample/available:0;
+    const limited=available<analyzerAmount;
+    const amounts=c.L.map(([k,v])=>'<div>'+nm(k)+'</div><strong>'+rd(v*scale)+'u</strong>').join('');
+    return '<div class="analyzer-section"><h4>PROPORTIONAL AMOUNTS</h4>'+
+      (available?(limited?'<div class="mu">Only '+rd(available)+'u are present; quantities are not increased.</div>':'')+'<div class="analyzer-amounts">'+amounts+'</div>':'<div class="mu">Add chemicals to calculate proportional amounts.</div>')+
+      '</div><div class="analyzer-section"><h4>MEDICAL EFFECTS</h4><div class="mu">Effect analysis is not implemented yet.</div></div>';
+  }
   function renderContainer(i){
     const c=C[i],t=tot(c),cap=capacityOf(c),inf=cap===Infinity;
-    const title=i===0?'BEAKER':c.n.toUpperCase();
-    const targetLabel=tg<0?'EMPTY':'TRANSFER ALL → '+esc(C[tg]?.n||'');
+    const title=c.n.toUpperCase();
+    const targetLabel=tg<0?(pendingEmpty===i?'CONFIRM':'EMPTY'):'TRANSFER ALL → '+esc((C[tg]?.n||'').toUpperCase());
     const allDisabled=!c.L.length||tg===i;
-    const capacityControl=creativeEnabled('beakers')?
-      '<span class="creative-capacity" aria-label="Infinite capacity from Creative Mode">∞ · CREATIVE</span>':
-      '<select class="size-select" data-size="'+i+'" aria-label="'+(i===0?'Beaker size':c.n+' capacity')+'">'+sizeOptions(c.cap)+'</select>';
-    const header='<div class="top"><h3>'+title+'</h3>'+capacityControl+'</div>'+
-      (i===3?'<div class="heater-controls"><button class="heater-toggle" type="button" data-heater-toggle="1" aria-pressed="'+(heaterOn?'true':'false')+'" aria-label="Heater '+(heaterOn?'on':'off')+'" title="Turn heater '+(heaterOn?'off':'on')+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4zM7 6v2m3-2v2m3-2v2M7 11v2m3-2v2m3-2v2M2 5v10m16-10v10"/></svg><span>'+(heaterOn?'ON':'OFF')+'</span></button><div class="heater-temp-control" role="group" aria-label="Heater target temperature"><button type="button" data-heater-step="-5" aria-label="Decrease target temperature"'+(heaterTemp<=20?' disabled':'')+'>−</button><output>'+heaterTemp+' °C</output><button type="button" data-heater-step="5" aria-label="Increase target temperature"'+(heaterTemp>=200?' disabled':'')+'>+</button></div></div>':'');
+    const isOutput=c.kind==='output';
+    const canRemoveStash=c.kind==='stash'&&C.filter(x=>x.kind==='stash').indexOf(c)>0;
+    const removeOption=canRemoveStash?'<option value="remove-stash">Remove Stash</option>':'';
+    const capacityLabel=isOutput?c.n+' size':canRemoveStash?c.n+' capacity or actions':c.n+' capacity';
+    const capacityControl=c.kind==='analyzer'?'':'<select class="size-select" data-size="'+i+'" aria-label="'+capacityLabel+'">'+sizeOptions(c,i)+removeOption+'</select>';
+    const heaterControls=c.kind==='heater'?
+      '<div class="heater-controls"><button class="heater-toggle" type="button" data-heater-toggle="1" aria-pressed="'+(heaterOn?'true':'false')+'" aria-label="Heater '+(heaterOn?'on':'off')+'" title="Turn heater '+(heaterOn?'off':'on')+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4zM7 6v2m3-2v2m3-2v2M7 11v2m3-2v2m3-2v2M2 5v10m16-10v10"/></svg><span>'+(heaterOn?'ON':'OFF')+'</span></button><div class="heater-temp-control" role="group" aria-label="Heater target temperature"><button type="button" data-heater-step="-5" aria-label="Decrease target temperature"'+(heaterTemp<=20?' disabled':'')+'>−</button><output>'+heaterTemp+' °C</output><button type="button" data-heater-step="5" aria-label="Increase target temperature"'+(heaterTemp>=200?' disabled':'')+'>+</button></div></div>':'';
+    const analyzerControls=c.kind==='analyzer'?
+      '<div class="analyzer-controls" role="group" aria-label="Analyzer sample amount"><button type="button" data-analyzer-step="-5" aria-label="Decrease sample amount by 5u"'+(analyzerAmount<=1?' disabled':'')+'>−5u</button><button type="button" data-analyzer-step="-1" aria-label="Decrease sample amount by 1u"'+(analyzerAmount<=1?' disabled':'')+'>−1u</button><output>'+analyzerAmount+'u</output><button type="button" data-analyzer-step="1" aria-label="Increase sample amount by 1u"'+(analyzerAmount>=1000?' disabled':'')+'>+1u</button><button type="button" data-analyzer-step="5" aria-label="Increase sample amount by 5u"'+(analyzerAmount>=1000?' disabled':'')+'>+5u</button></div>':'';
+    const header='<div class="top"><h3>'+title+'</h3>'+capacityControl+'</div>'+heaterControls+analyzerControls;
     const pinControl=k=>creativeEnabled('pinned')?
       '<button class="chem-pin" data-pin-toggle="'+esc(k)+'" aria-label="'+(P.includes(k)?'Unpin ':'Pin ')+nm(k)+'" aria-pressed="'+(P.includes(k)?'true':'false')+'"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6l-1 4 2 2H4l2-2-1-4Zm3 6v6"/></svg></button>':'';
     const rows=c.L.length?c.L.map(([k,v])=>
       '<div class="chem-row"><div class="chem-row-head"><span class="chem-name"><i class="chem-dot"></i>'+nm(k)+pinControl(k)+'</span><span class="chem-vol">'+rd(v)+'u</span></div><div class="chem-actions">'+
       TAKE_QTY.map(q=>'<button data-c="'+i+'" data-k="'+esc(k)+'" data-rm="'+q+'"'+(v+1e-9<q||tg===i?' disabled':'')+'>'+q+'</button>').join('')+
-      (i===0?'<span class="chem-destination">→ '+esc(tg<0?'DISCARD':tg===i?'BEAKER':C[tg].n.toUpperCase())+'</span>':'')+
+      (isOutput?'<span class="chem-destination">→ '+esc(tg<0?'DISCARD':C[tg].n.toUpperCase())+'</span>':'')+
       '</div></div>').join(''):'<div class="mu" style="padding:8px 0">EMPTY</div>';
-    return '<div class="card container-card'+(i===0?' beaker-panel':'')+(i===3?' heater-panel':'')+'">'+header+
+    return '<div class="card container-card'+(i===0?' beaker-panel':'')+(c.kind==='heater'?' heater-panel':'')+(c.kind==='analyzer'?' analyzer-panel':'')+'">'+header+
       '<div class="container-summary"><div class="meter"><i style="width:'+percent(c)+'%"></i></div><div class="top"><span class="mu">'+rd(t)+'u / '+(inf?'∞':cap+'u')+'</span><span class="mu">'+(inf?'INFINITE CAPACITY':Math.round(t/cap*100)+'% FULL')+'</span></div></div>'+
-      '<div class="chem-list">'+rows+'</div>'+
-      '<div class="destination"><div class="top"><span class="mu">'+(tg<0?'Empty contents':tg===i?'Choose another destination':'Transfer all to '+esc(C[tg]?.n||''))+'</span><button class="sm" data-pour="'+i+'"'+(allDisabled?' disabled':'')+'>'+targetLabel+'</button></div></div></div>';
+      '<div class="chem-list">'+rows+'</div>'+(c.kind==='analyzer'?renderAnalyzerReadout(c):'')+
+      '<div class="destination"><div class="top"><span class="mu">'+(tg<0?'Empty contents':tg===i?'Choose another destination':'Transfer all to '+esc(C[tg]?.n||''))+'</span><button class="sm'+(tg<0?' target-discard':'')+'" data-pour="'+i+'"'+(allDisabled?' disabled':'')+'>'+targetLabel+'</button></div></div></div>';
+  }
+  function removeStash(index){
+    const container=C[index],stashes=C.filter(c=>c.kind==='stash');
+    if(!container||container.kind!=='stash'||stashes.indexOf(container)===0){draw();return;}
+    const contents=tot(container);
+    if(contents>0&&!window.confirm('Remove '+container.n+' and discard its '+rd(contents)+'u of chemicals?')){draw();return;}
+    snap();
+    const name=container.n;
+    C.splice(index,1);
+    if(tg===index)tg=-1;
+    else if(tg>index)tg--;
+    C.filter(c=>c.kind==='stash').forEach((stash,stashIndex)=>{stash.n='Stash '+(stashIndex+1)});
+    log('t','Removed '+name+(contents>0?' and discarded its contents':''));
+    draw();
+  }
+  function renderStashColumn(){
+    const stashes=C.map((c,i)=>c.kind==='stash'?renderContainer(i):'').join('');
+    const stashCount=C.filter(c=>c.kind==='stash').length;
+    return renderContainer(C.findIndex(c=>c.kind==='heater'))+
+      renderContainer(C.findIndex(c=>c.kind==='analyzer'))+
+      stashes+
+      '<button class="add-stash" id="add-stash"'+(stashCount>=MAX_STASHES?' disabled title="Maximum of '+MAX_STASHES+' stashes reached"':'')+'>ADD STASH</button>';
   }
   function renderTarget(){
-    return '<div class="card"><div class="top"><div><h3>TRANSFER TARGET</h3><div class="mu">Applies to amount buttons in the output, heater, and stashes.</div></div><select class="target-select" data-target="1">'+
-      '<option value="-1"'+(tg===-1?' selected':'')+'>Discard</option>'+
-      C.map((c,i)=>'<option value="'+i+'"'+(tg===i?' selected':'')+'>'+esc(i===0?'Beaker':c.n)+'</option>').join('')+
-      '</select></div></div>';
+    const targetButton=(c,i)=>'<button type="button" class="target-button target-'+c.kind+'" data-target="'+i+'" aria-label="Transfer to '+esc(c.n)+'" title="'+esc(c.n)+'" aria-pressed="'+(tg===i)+'">'+esc(c.n)+'</button>';
+    const stashCount=C.filter(c=>c.kind==='stash').length;
+    return '<div class="card"><h3>TRANSFER TARGET</h3>'+
+      '<div class="target-buttons" role="group" aria-label="Transfer destination">'+
+      '<button type="button" class="target-button target-discard" data-target="-1" aria-label="Discard contents" title="Discard" aria-pressed="'+(tg===-1)+'"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2.5h4V4m2 0-.6 10H4.6L4 4m2.5 2.5v5m3-5v5"/></svg></button>'+
+      C.map((c,i)=>c.kind==='stash'?'':targetButton(c,i)).join('')+
+      '<div class="stash-targets" style="flex-basis:'+Math.max(100,stashCount*64)+'px" role="group" aria-label="Stash destinations">'+
+      C.map((c,i)=>c.kind==='stash'?targetButton(c,i):'').join('')+
+      '</div></div></div>';
   }
   function draw(){
     const infiniteEnergy=creativeEnabled('energy');
@@ -383,7 +492,7 @@ if(typeof document!=='undefined'){
     h+=renderTarget();
     h+='<div class="card"><div class="top"><h3>HISTORY</h3><button class="sm" id="hc"'+(H.length?'':' disabled')+'>CLEAR HISTORY</button></div><div class="hist">'+
       (H.length?H.slice().reverse().map(e=>'<div class="h '+e.t+'">'+e.h+'</div>').join(''):'<div class="mu">Nothing yet.</div>')+'</div></div>';
-    h+='</div><aside class="stash-col">'+renderContainer(3)+renderContainer(1)+renderContainer(2)+'</aside></div>';
+    h+='</div><aside class="stash-col">'+renderStashColumn()+'</aside></div>';
     h+='<footer class="legal-footer">'+
       '<h3>PROJECT, COPYRIGHT &amp; LICENSE</h3>'+
       '<p><strong>Unofficial fan-made project.</strong> This Chemical Dispenser Simulator is not affiliated with, endorsed by, or sponsored by CM-SS13 or its developers.</p>'+
@@ -399,25 +508,40 @@ if(typeof document!=='undefined'){
   }
 
   $('#app').onclick=e=>{
-    const d=e.target.closest('[data-as],[data-chem],[data-c][data-k][data-rm],[data-pour],[data-pin],[data-pin-toggle],[data-unpin],[data-heater-toggle],[data-heater-step],#cp,#hc');
+    const d=e.target.closest('[data-as],[data-chem],[data-c][data-k][data-rm],[data-pour],[data-target],[data-pin],[data-pin-toggle],[data-unpin],[data-heater-toggle],[data-heater-step],[data-analyzer-step],#add-stash,#cp,#hc');
     if(!d)return;const a=d.dataset;
-    if(a.as){addSz=+a.as;}
+    if(a.pour===undefined)pendingEmpty=-1;
+    if(a.target!==undefined){tg=Number(a.target);draw();return;}
+    else if(a.as){addSz=+a.as;}
     else if(a.chem!==undefined){snap();dispenseChem(a.chem,addSz);}
     else if(a.pin!==undefined){snap();doAdd(C[0],a.pin,addSz);}
     else if(a.pinToggle!==undefined){snap();if(P.includes(a.pinToggle)){P=P.filter(x=>x!==a.pinToggle);log('t','Unpinned '+nm(a.pinToggle));}else pin(a.pinToggle);}
     else if(a.unpin!==undefined){snap();P=P.filter(x=>x!==a.unpin);log('t','Unpinned '+nm(a.unpin));}
     else if(a.c!==undefined){snap();move(+a.c,a.k,+a.rm);}
-    else if(a.pour!==undefined){snap();pour(+a.pour);}
+    else if(a.pour!==undefined){
+      const index=Number(a.pour);
+      if(tg<0&&pendingEmpty!==index)pendingEmpty=index;
+      else{pendingEmpty=-1;snap();pour(index);}
+    }
+    else if(a.analyzerStep!==undefined){
+      const next=Math.max(1,Math.min(1000,analyzerAmount+Number(a.analyzerStep)));
+      if(next!==analyzerAmount){snap();analyzerAmount=next;log('t','Analyzer sample amount set to '+analyzerAmount+'u');}
+    }
+    else if(d.id==='add-stash'){
+      const count=C.filter(c=>c.kind==='stash').length;
+      if(count<MAX_STASHES){snap();const name='Stash '+(count+1);C.push(mk(name,120,'stash'));log('t',name+' added');}
+    }
     else if(a.heaterStep!==undefined){
       const next=Math.max(20,Math.min(200,heaterTemp+Number(a.heaterStep)));
-      if(next!==heaterTemp){snap();heaterTemp=next;log('t','Heater target temperature set to '+heaterTemp+' °C');if(heaterOn)handle(C[3],0);}
+      if(next!==heaterTemp){snap();heaterTemp=next;log('t','Heater target temperature set to '+heaterTemp+' °C');if(heaterOn)handle(findContainer('heater'),0);}
     }
-    else if(a.heaterToggle!==undefined){snap();heaterOn=!heaterOn;log('t','Heater '+(heaterOn?'turned on':'turned off'));if(heaterOn)handle(C[3],0);}
+    else if(a.heaterToggle!==undefined){snap();heaterOn=!heaterOn;log('t','Heater '+(heaterOn?'turned on':'turned off'));if(heaterOn)handle(findContainer('heater'),0);}
     else if(d.id==='cp'){snap();P=[];log('t','Pinned list cleared');}
     else if(d.id==='hc'){H=[];}
     draw();
   };
   $('#creative-toggle').onclick=()=>{
+    pendingEmpty=-1;
     snap();creativeMode=!creativeMode;log('t','Creative Mode '+(creativeMode?'enabled':'disabled'));draw();drawCreativeMenu();
   };
   $('#creative-settings-toggle').onclick=()=>{
@@ -426,38 +550,40 @@ if(typeof document!=='undefined'){
   $('#creative-menu').onchange=e=>{
     const feature=e.target.dataset.creativeFeature;
     if(!feature||!Object.prototype.hasOwnProperty.call(creativeFeatures,feature))return;
+    pendingEmpty=-1;
     const option=CREATIVE_OPTIONS.find(o=>o.id===feature);
     snap();creativeFeatures[feature]=e.target.checked;
     log('t',option.label+' '+(e.target.checked?'enabled':'disabled'));
     draw();drawCreativeMenu();
   };
   $('#app').onchange=e=>{
-    const target=e.target.dataset.target;
-    if(target!==undefined){tg=Number(e.target.value);draw();return;}
     const i=e.target.dataset.size;
     if(i===undefined)return;
+    pendingEmpty=-1;
     const index=Number(i),container=C[index];
-    const selected=Number(e.target.value);
-    const previous=container.cap;
+    if(e.target.value==='remove-stash'){removeStash(index);return;}
+    const selectedOption=SIZE_OPTIONS.find(x=>x.value===e.target.value);
+    const selected=selectedOption.capacity;
     const contents=tot(container);
-    if(selected<contents){
+    if(selected<contents&&!creativeEnabled('beakers')){
       const message=(index===0?'Changing the machine output container':'Changing '+container.n)+
         ' to '+selected+'u cannot hold its current '+rd(contents)+'u. Continuing will empty the entire container. Continue?';
-      if(!window.confirm(message)){e.target.value=capValue(previous);return;}
+      if(!window.confirm(message)){draw();return;}
       snap();container.L=[];
       log('t','Emptied '+esc(container.n)+' because the selected capacity was smaller than its contents');
     }else{
       snap();
     }
     container.cap=selected;
-    if(index===0)container.n=sizeName(selected);
+    container.sizeId=selectedOption.value;
     log('t','Changed '+(index===0?'machine output':container.n)+' capacity to '+selected+'u');
     draw();
   };
   $('#und').onclick=()=>{
     if(!U.length)return;
+    pendingEmpty=-1;
     const s=JSON.parse(U.pop());
-    C=s.C.map(c=>({...c,cap:c.cap==='Infinity'?Infinity:c.cap}));P=s.P;charge=s.charge;creativeMode=s.creativeMode??false;creativeFeatures=s.creativeFeatures||{pinned:true,energy:true,beakers:true};tg=s.tg??-1;heaterOn=s.heaterOn??false;heaterTemp=s.heaterTemp??20;
+    C=s.C.map(c=>({...c,cap:c.cap==='Infinity'?Infinity:c.cap}));P=s.P;charge=s.charge;creativeMode=s.creativeMode??false;creativeFeatures=s.creativeFeatures||{pinned:true,energy:true,beakers:true};tg=s.tg??-1;heaterOn=s.heaterOn??false;heaterTemp=s.heaterTemp??20;analyzerAmount=s.analyzerAmount??1;
     H=H.filter(e=>e.id<=s.last);if(tg>=C.length)tg=-1;draw();drawCreativeMenu();
   };
   draw();drawCreativeMenu();
