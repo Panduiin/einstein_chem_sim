@@ -53,6 +53,28 @@ button:disabled{opacity:.32;cursor:default}
 .chem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .chem-btn{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0;padding:7px 6px;font-size:12px;font-weight:650;letter-spacing:.02em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chem-dot{display:inline-block;width:9px;height:9px;min-width:9px;background:var(--chem-placeholder);border:1px solid var(--bd);border-radius:1px}
+.chem-dot[data-chem="aluminum"]{background:#dedede;border-color:#898989}
+.chem-dot[data-chem="carbon"]{background:#1b1200;border-color:#6f4520}
+.chem-dot[data-chem="carbon_dioxide"],.chem-dot[data-chem="radium"],.chem-dot[data-chem="ossein_extract"],.chem-dot[data-chem="tramadol"]{background:#fff;border-color:#a6a6a6}
+.chem-dot[data-chem="chlorine"],.chem-dot[data-chem="fluorine"],.chem-dot[data-chem="hydrogen"],.chem-dot[data-chem="lithium"],.chem-dot[data-chem="nitrogen"],.chem-dot[data-chem="oxygen"],.chem-dot[data-chem="sodium"],.chem-dot[data-chem="sugar"]{background:#000;border-color:#777}
+.chem-dot[data-chem="copper"]{background:#965311;border-color:#aa6233}
+.chem-dot[data-chem="ethanol"]{background:#404030;border-color:#5a5345}
+.chem-dot[data-chem="iodine"]{background:#4f378a;border-color:#5e3d88}
+.chem-dot[data-chem="iron"]{background:#d6d1c5;border-color:#b7a67f}
+.chem-dot[data-chem="mercury"]{background:#4b4b4b;border-color:#333}
+.chem-dot[data-chem="phosphorus"]{background:#a53030;border-color:#b51e1e}
+.chem-dot[data-chem="potassium"],.chem-dot[data-chem="silicon"]{background:#dedede;border-color:#aaa}
+.chem-dot[data-chem="sulfur"]{background:#f5b300;border-color:#ce7d13}
+.chem-dot[data-chem="sulphuric acid"]{background:#ff6803;border-color:#c45c00}
+.chem-dot[data-chem="water"]{background:#0061c3;border-color:#2478b4}
+.chem-dot[data-chem="coagulation_factor"]{background:#86182b;border-color:#5d142a}
+.chem-dot[data-chem="bicaridine"]{background:#ff6154;border-color:#d94b50}
+.chem-dot[data-chem="anti_toxin"]{background:#4ec937;border-color:#4e9e1d}
+.chem-dot[data-chem="dexalin"]{background:#242da8;border-color:#5149b4}
+.chem-dot[data-chem="inaprovaline"]{background:#f9bff2;border-color:#cf68a1}
+.chem-dot[data-chem="kelotane"]{background:#fff259;border-color:#b9a91d}
+.chem-dot[data-chem="oxycodone"]{background:#22ea9d;border-color:#23aeb7}
+.chem-dot[data-chem="peridaxon"]{background:#3d2f3f;border-color:#3e3045}
 .chem-list{margin-top:7px;border-top:1px solid var(--bd)}
 .chem-row{padding:7px 0;border-bottom:1px solid var(--bd)}.chem-row:last-child{border-bottom:0}
 .chem-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
@@ -66,9 +88,11 @@ button:disabled{opacity:.32;cursor:default}
 .chem-actions{display:flex;gap:3px;flex-wrap:wrap}
 .chem-actions .chem-destination{align-self:center}
 .chem-actions button{min-width:28px;padding:3px 5px;font-size:11px;border-radius:4px}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px;align-items:start}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-areas:"main stash" "history stash";gap:10px;align-items:start}
 .main-col,.stash-col{min-width:0}
-.stash-col{display:grid;gap:8px;align-content:start}
+.main-col{grid-area:main}
+.stash-col{grid-area:stash;grid-row:1 / span 2;display:grid;gap:8px;align-content:start}
+.history-card{grid-area:history;min-width:0}
 .size-select{max-width:100%;padding:5px 7px;font-size:12px;appearance:auto}
 .target-buttons{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;min-width:0;margin-top:10px}
 .target-button{display:flex;flex:1 1 100px;align-items:center;justify-content:center;min-width:0;height:36px;box-sizing:border-box;overflow:hidden;padding:7px 9px;background:var(--target-bg);border-color:var(--target-border);color:var(--target-color);font-size:12px;font-weight:700;text-align:center;text-overflow:ellipsis;white-space:nowrap}
@@ -108,8 +132,9 @@ button:disabled{opacity:.32;cursor:default}
 .chem-list{margin-top:7px;border-top:1px solid var(--bd)}
 .destination{margin-top:9px;padding-top:8px;border-top:1px solid var(--bd)}
 .premix-note{margin-top:6px}
-@media(max-width:820px){.workspace{grid-template-columns:1fr}.stash-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.workspace{grid-template-columns:1fr;grid-template-areas:"main" "stash" "history"}.stash-col{grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.stash-col{grid-template-columns:1fr}}
+@media(max-width:520px){.creative-menu{box-sizing:border-box;width:min(250px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100vh - env(safe-area-inset-top,0px) - 16px);overflow-y:auto}}
 .energy-rate{margin:5px 0 7px;font-size:12px;font-weight:700;letter-spacing:.07em}
 .footer{display:flex;justify-content:center;gap:8px;margin:12px 2px 4px;color:var(--mu);font-size:12px;font-weight:500;letter-spacing:.02em;text-align:center}
 .hist{max-height:300px;overflow:auto}.h{padding:6px 0;border-bottom:1px solid var(--bd)}.h:last-child{border:0}.h.r{border-left:3px solid var(--ac);padding-left:8px}
@@ -238,10 +263,11 @@ const HEATED_REACTION_PRODUCTS=new Set(['diethylamine','ketamine']);
 // ----- state: containers {n,L:[[id,vol]],cap}; shared history H -----
 const mk=(n,cap,kind='beaker')=>({n,L:[],cap:cap===undefined?120:cap,kind});
 const MAX_STASHES=3;
-let C=[mk('Output',120,'output'),mk('Heater',120,'heater'),mk('Chemical Analyzer',Infinity,'analyzer'),mk('Stash 1',120,'stash')],P=[],H=[],hid=0,tg=-1;
+const MAX_HISTORY=500,MAX_UNDO=100;
+let C=[mk('Output',120,'output'),mk('Heater',120,'heater'),mk('Analyzer',Infinity,'analyzer'),mk('Stash 1',120,'stash')],P=[],H=[],hid=0,tg=-1;
 let charge=100,creativeMode=false,creativeFeatures={pinned:true,energy:true,beakers:true},heaterOn=false,heaterTemp=20,analyzerAmount=1,pendingEmpty=-1;
 const findContainer=kind=>C.find(c=>c.kind===kind);
-const log=(t,h)=>H.push({id:++hid,t,h});
+const log=(t,h)=>{H.push({id:++hid,t,h});if(H.length>MAX_HISTORY)H.splice(0,H.length-MAX_HISTORY)};
 // ----- reaction logic: mirrors cmss13 handle_reactions, per container -----
 const get=(S,k)=>{const e=S.L.find(x=>x[0]===k);return e?e[1]:0};
 const tot=S=>S.L.reduce((a,e)=>a+e[1],0);
@@ -366,10 +392,13 @@ if(typeof document!=='undefined'){
     {id:'peridaxon',name:'PERIDAXON'},
     {id:'tramadol',name:'TRAMADOL'}
   ];
-  const snap=()=>U.push(JSON.stringify({
-    C:C.map(c=>({...c,cap:Number.isFinite(c.cap)?c.cap:'Infinity'})),
-    P,charge,creativeMode,creativeFeatures:{...creativeFeatures},tg,heaterOn,heaterTemp,analyzerAmount,last:hid
-  }));
+  const snap=()=>{
+    U.push(JSON.stringify({
+      C:C.map(c=>({...c,cap:Number.isFinite(c.cap)?c.cap:'Infinity'})),
+      P,charge,creativeMode,creativeFeatures:{...creativeFeatures},tg,heaterOn,heaterTemp,analyzerAmount,last:hid
+    }));
+    if(U.length>MAX_UNDO)U.shift();
+  };
   const sz=(arr,cur,a)=>arr.map(v=>'<button class="sm'+(v===cur?' on':'')+'" data-'+a+'="'+v+'">'+v+'</button>').join('');
   const selectedSizeOption=(c,index)=>
     SIZE_OPTIONS.find(x=>x.value===c.sizeId&&x.capacity===c.cap)||
@@ -393,12 +422,12 @@ if(typeof document!=='undefined'){
   }
 
   function renderChemButtons(items,attr){
-    return '<div class="chem-grid">'+items.map(c=>'<button class="chem-btn" data-'+attr+'="'+esc(c.id)+'"><i class="chem-dot"></i><span>'+esc(c.name)+'</span></button>').join('')+'</div>';
+    return '<div class="chem-grid">'+items.map(c=>'<button class="chem-btn" data-'+attr+'="'+esc(c.id)+'"><i class="chem-dot" data-chem="'+esc(c.id)+'"></i><span>'+esc(c.name)+'</span></button>').join('')+'</div>';
   }
   function renderPinned(){
     if(!creativeEnabled('pinned'))return '';
     return '<div class="dispense-block"><div class="top"><h4>PINNED CHEMICALS</h4><button class="sm" id="cp"'+(P.length?'':' disabled')+'>CLEAR PINNED</button></div>'+
-      (P.length?'<div class="chem-grid" style="margin-top:8px">'+P.map(k=>'<div class="bar" style="gap:3px;min-width:0"><button class="chem-btn" style="flex:1" data-pin="'+esc(k)+'"><i class="chem-dot"></i><span>'+nm(k)+'</span></button><button class="sm" data-unpin="'+esc(k)+'" aria-label="Unpin '+esc(k)+'">×</button></div>').join('')+'</div>':'<div class="mu" style="padding:9px 0">No pinned chemicals yet. Click the pin icon next to a chemical in a container to add it here.</div>')+
+      (P.length?'<div class="chem-grid" style="margin-top:8px">'+P.map(k=>'<div class="bar" style="gap:3px;min-width:0"><button class="chem-btn" style="flex:1" data-pin="'+esc(k)+'"><i class="chem-dot" data-chem="'+esc(k)+'"></i><span>'+nm(k)+'</span></button><button class="sm" data-unpin="'+esc(k)+'" aria-label="Unpin '+esc(k)+'">×</button></div>').join('')+'</div>':'<div class="mu" style="padding:9px 0">No pinned chemicals yet. Click the pin icon next to a chemical in a container to add it here.</div>')+
       '</div>';
   }
   function renderAnalyzerReadout(c){
@@ -427,7 +456,7 @@ if(typeof document!=='undefined'){
     const pinControl=k=>creativeEnabled('pinned')?
       '<button class="chem-pin" data-pin-toggle="'+esc(k)+'" aria-label="'+(P.includes(k)?'Unpin ':'Pin ')+nm(k)+'" aria-pressed="'+(P.includes(k)?'true':'false')+'"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6l-1 4 2 2H4l2-2-1-4Zm3 6v6"/></svg></button>':'';
     const rows=c.L.length?c.L.map(([k,v])=>
-      '<div class="chem-row"><div class="chem-row-head"><span class="chem-name"><i class="chem-dot"></i>'+nm(k)+pinControl(k)+'</span><span class="chem-vol">'+rd(v)+'u</span></div><div class="chem-actions">'+
+      '<div class="chem-row"><div class="chem-row-head"><span class="chem-name"><i class="chem-dot" data-chem="'+esc(k)+'"></i>'+nm(k)+pinControl(k)+'</span><span class="chem-vol">'+rd(v)+'u</span></div><div class="chem-actions">'+
       TAKE_QTY.map(q=>'<button data-c="'+i+'" data-k="'+esc(k)+'" data-rm="'+q+'"'+(v+1e-9<q||tg===i?' disabled':'')+'>'+q+'</button>').join('')+
       (isOutput?'<span class="chem-destination">→ '+esc(tg<0?'DISCARD':C[tg].n.toUpperCase())+'</span>':'')+
       '</div></div>').join(''):'<div class="mu" style="padding:8px 0">EMPTY</div>';
@@ -490,9 +519,9 @@ if(typeof document!=='undefined'){
     h+=renderContainer(0);
     h+='</section>';
     h+=renderTarget();
-    h+='<div class="card"><div class="top"><h3>HISTORY</h3><button class="sm" id="hc"'+(H.length?'':' disabled')+'>CLEAR HISTORY</button></div><div class="hist">'+
-      (H.length?H.slice().reverse().map(e=>'<div class="h '+e.t+'">'+e.h+'</div>').join(''):'<div class="mu">Nothing yet.</div>')+'</div></div>';
-    h+='</div><aside class="stash-col">'+renderStashColumn()+'</aside></div>';
+    h+='</div><aside class="stash-col">'+renderStashColumn()+'</aside>';
+    h+='<div class="card history-card"><div class="top"><h3>HISTORY</h3><button class="sm" id="hc"'+(H.length?'':' disabled')+'>CLEAR HISTORY</button></div><div class="hist">'+
+      (H.length?H.slice().reverse().map(e=>'<div class="h '+e.t+'">'+e.h+'</div>').join(''):'<div class="mu">Nothing yet.</div>')+'</div></div></div>';
     h+='<footer class="legal-footer">'+
       '<h3>PROJECT, COPYRIGHT &amp; LICENSE</h3>'+
       '<p><strong>Unofficial fan-made project.</strong> This Chemical Dispenser Simulator is not affiliated with, endorsed by, or sponsored by CM-SS13 or its developers.</p>'+
