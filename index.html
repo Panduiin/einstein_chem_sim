@@ -104,14 +104,14 @@ button:disabled{opacity:.32;cursor:default}
 .chem-pin[aria-pressed="true"]{color:var(--ac)}
 .chem-actions{display:flex;gap:3px;flex-wrap:wrap}
 .chem-actions button{min-width:28px;padding:3px 5px;font-size:11px;border-radius:4px}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-areas:"main stash" "history stash";gap:10px;align-items:start}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:10px;align-items:stretch}
 .main-col,.stash-col{min-width:0}
-.main-col{grid-area:main}
-.stash-col{grid-area:stash;grid-row:1 / span 2;display:grid;gap:8px;align-content:start}
+.main-col{display:flex;flex-direction:column;gap:10px}
+.main-col>*{margin:0}
+.stash-col{display:grid;gap:8px;align-content:start}
 .stash-col>*{margin:0}
-.main-col>.machine-shell{margin-top:0}
 .stash-col>.heater-panel{margin-top:0}
-.history-card{grid-area:history;min-width:0}
+.history-card{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;min-height:180px}
 .size-select{max-width:100%;padding:5px 7px;font-size:12px;appearance:auto}
 .target-buttons{display:flex;flex-wrap:nowrap;align-items:center;align-content:center;gap:6px;height:48px;min-width:0;margin-top:10px}
 .target-button{display:flex;flex:1 1 100px;align-items:center;justify-content:center;min-width:0;height:36px;box-sizing:border-box;overflow:hidden;padding:7px 9px;background:var(--target-bg);border-color:var(--target-border);color:var(--target-color);font-size:12px;font-weight:700;text-align:center;text-overflow:ellipsis;white-space:nowrap}
@@ -179,8 +179,13 @@ button:disabled{opacity:.32;cursor:default}
 .mix-card button,.mix-card select,.mix-card input{background:var(--cd);border-color:var(--bd);color:var(--tx)}
 .mix-controls{display:flex;gap:4px;min-width:0;margin-top:8px}
 .mix-controls select{flex:1 1 0;width:0;max-width:100%;min-width:0;padding:5px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mix-controls input{width:56px;padding:5px;font-size:11px}
-.mix-controls button{padding:5px 7px;font-size:11px}
+.mix-controls input{flex:0 0 64px;box-sizing:border-box;width:64px;padding:5px;font-size:11px;text-align:left}
+.mix-controls button{flex:0 0 64px;box-sizing:border-box;padding:5px 4px;font-size:11px;text-align:center}
+.mix-library-controls{display:flex;gap:4px;min-width:0;margin-top:6px}
+.mix-library-controls input,.mix-library-controls select{flex:1 1 0;width:0;max-width:100%;min-width:0;padding:5px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mix-library-controls input[data-mix-save-name]{padding-left:8px}
+.mix-library-controls button{flex:0 0 64px;box-sizing:border-box;padding:5px 4px;font-size:11px;text-align:center}
+.mix-library-controls button.target-discard{background:var(--target-bg);border-color:var(--target-border);color:var(--target-color)}
 .mix-target-list{margin-top:8px}
 .mix-target-row{display:grid;grid-template-columns:minmax(0,1fr) 70px 24px;align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid var(--bd)}
 .mix-target-row:last-child{border-bottom:0}
@@ -198,12 +203,12 @@ button:disabled{opacity:.32;cursor:default}
 .chem-list{margin-top:7px;border-top:1px solid var(--bd)}
 .destination{margin-top:9px;padding-top:8px;border-top:1px solid var(--bd)}
 .premix-note{margin-top:6px}
-@media(max-width:820px){.workspace{grid-template-columns:1fr;grid-template-areas:"main" "stash" "history"}.stash-col{grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.workspace{grid-template-columns:1fr}.stash-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.stash-col{grid-template-columns:1fr}}
 @media(max-width:520px){.creative-menu{box-sizing:border-box;width:min(250px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100vh - env(safe-area-inset-top,0px) - 16px);overflow-y:auto}}
 .energy-rate{margin:5px 0 7px;font-size:12px;font-weight:700;letter-spacing:.07em}
 .footer{display:flex;justify-content:center;gap:8px;margin:12px 2px 4px;color:var(--mu);font-size:12px;font-weight:500;letter-spacing:.02em;text-align:center}
-.hist{max-height:300px;overflow:auto}.h{padding:6px 0;border-bottom:1px solid var(--bd)}.h:last-child{border:0}.h.r{border-left:3px solid var(--ac);padding-left:8px}
+.hist{flex:1 1 auto;min-height:0;overflow:auto}.h{padding:6px 0;border-bottom:1px solid var(--bd)}.h:last-child{border:0}.h.r{border-left:3px solid var(--ac);padding-left:8px}
 @media(max-width:420px){.chem-grid{gap:4px}.chem-btn{font-size:10px;padding:7px 4px;gap:5px}.chem-actions button{min-width:25px;padding:3px 4px}.w{padding:8px}.size-select{font-size:11px}}
 
 .dispense-panel{background:#edf5ee;border:1px solid #b8cfbd;border-radius:9px;padding:10px;margin:8px 0;color:#203a27}
@@ -284,7 +289,7 @@ button:disabled{opacity:.32;cursor:default}
 .container-card .chem-row .chem-row-head .chem-name .chem-pin[aria-pressed="true"]{color:var(--ac)}
 .container-card .destination button.target-discard{width:76px;min-width:76px;flex:0 0 76px;box-sizing:border-box;text-align:center;white-space:nowrap;background:var(--target-bg);border-color:var(--target-border);color:var(--target-color)}
 
-.legal-footer{margin:18px 0 8px;padding:12px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--mu);font-size:11px;line-height:1.55}
+.legal-footer{margin:10px 0 8px;padding:12px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--mu);font-size:11px;line-height:1.55}
 .legal-footer h3{margin:0 0 8px;color:var(--tx);font-size:11px;letter-spacing:.07em;text-align:center}
 .legal-footer p{margin:6px 0}
 .legal-footer a{color:var(--ac);text-decoration:underline;text-underline-offset:2px}
@@ -508,6 +513,46 @@ if(typeof document!=='undefined'){
     {value:'pressurized-canister-480',capacity:480,label:'Pressurized Canister · 480u',name:'Pressurized Canister'},
     {value:'high-capacity-beaker-500',capacity:500,label:'High-Capacity Beaker · 500u',name:'High-Capacity Beaker'}
   ];
+  const MIX_LIBRARY_KEY='chemical-dispenser-mix-library';
+  const validSavedMix=entry=>entry&&typeof entry.id==='string'&&typeof entry.name==='string'&&entry.name.trim()&&
+    SIZE_OPTIONS.some(option=>option.value===entry.sizeId)&&Array.isArray(entry.targets)&&
+    entry.targets.every(target=>target&&typeof target.k==='string'&&Number.isFinite(target.amount)&&target.amount>=1)&&
+    Array.isArray(entry.L)&&entry.L.every(item=>Array.isArray(item)&&typeof item[0]==='string'&&Number.isFinite(item[1])&&item[1]>=0)&&
+    (entry.doseMode==='shot'||entry.doseMode==='pills')&&Number.isInteger(entry.shotVolume)&&entry.shotVolume>=1&&entry.shotVolume<=1000&&
+    Number.isInteger(entry.doseBottles)&&entry.doseBottles>=1&&entry.doseBottles<=8&&Number.isInteger(entry.dosePills)&&entry.dosePills>=1&&entry.dosePills<=16;
+  let mixLibrary=[];
+  try{
+    const stored=JSON.parse(localStorage.getItem(MIX_LIBRARY_KEY)||'null');
+    if(stored?.version===1&&Array.isArray(stored.mixes))mixLibrary=stored.mixes.filter(validSavedMix);
+  }catch{}
+  const persistMixLibrary=()=>{
+    try{localStorage.setItem(MIX_LIBRARY_KEY,JSON.stringify({version:1,mixes:mixLibrary}));return true}
+    catch{return false}
+  };
+  const mixStateSignature=mix=>JSON.stringify({
+    sizeId:mix.sizeId,
+    targets:(mix.targets||[]).map(target=>[target.k,target.amount]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),
+    contents:(mix.L||[]).map(([k,v])=>[k,v]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),
+    doseMode:mix.doseMode||'shot',shotVolume:mix.shotVolume||1,doseBottles:mix.doseBottles||1,dosePills:mix.dosePills||1
+  });
+  const mixHasUnsavedChanges=mix=>{
+    const saved=mixLibrary.find(entry=>entry.id===mix.libraryId);
+    return mixStateSignature(mix)!==mixStateSignature(saved||{sizeId:'beaker-60',targets:[],L:[],doseMode:'shot',shotVolume:1,doseBottles:1,dosePills:1});
+  };
+  const suggestedMixName=()=>{
+    const used=new Set(mixLibrary.map(entry=>entry.name.toLocaleLowerCase()));
+    M.forEach(mix=>used.add(String(mix.saveDraftName||mix.libraryName||mix.n).toLocaleLowerCase()));
+    let number=1;
+    while(used.has('mix '+number))number++;
+    return 'Mix '+number;
+  };
+  const armMixConfirmation=(mix,key,confirmation)=>{
+    confirmation.expiresAt=Date.now()+3000;
+    mix[key]=confirmation;
+    setTimeout(()=>{
+      if(mix[key]===confirmation){mix[key]=null;draw();}
+    },3000);
+  };
   const SHOP_CHEMS=[
     {id:'ossein_extract',name:'OSSEIN EXTRACT'},
     {id:'coagulation_factor',name:'COAGULATION FACTOR'}
@@ -584,8 +629,9 @@ if(typeof document!=='undefined'){
         '<button type="button" '+ownerShotAttr+' data-dose-step="1"'+(shotVolume>=1000?' disabled':'')+'>+1</button>'+
         '<button type="button" '+ownerShotAttr+' data-dose-step="5"'+(shotVolume>=1000?' disabled':'')+'>+5</button></div></div></div>';
       const targetTotal=owner.kind==='mix'?owner.targets.reduce((sum,t)=>sum+t.amount,0):tot(owner);
+      const actualTotal=tot(owner);
       const amounts=owner.kind==='mix'
-        ?owner.targets.map(t=>'<div>'+nm(t.k)+'</div><strong>'+rd(t.amount*(targetTotal?Math.min(shotVolume,targetTotal)/targetTotal:0))+'u</strong>').join('')
+        ?owner.targets.map(t=>'<div>'+nm(t.k)+'</div><strong>'+rd(get(owner,t.k)*(actualTotal?Math.min(shotVolume,actualTotal)/actualTotal:0))+'u <span class="mu">('+rd(t.amount*(targetTotal?Math.min(shotVolume,targetTotal)/targetTotal:0))+'u)</span></strong>').join('')
         :owner.L.map(([k,v])=>'<div>'+nm(k)+'</div><strong>'+rd(v*(Math.min(shotVolume,tot(owner))/tot(owner)||0))+'u</strong>').join('');
       readout='<div class="analyzer-section"><h4>AMOUNT PER SHOT</h4>'+
         ((owner.kind==='mix'?owner.targets.length:owner.L.length)?'<div class="analyzer-amounts">'+amounts+'</div>':'<div class="mu">Add chemicals to calculate the amount in each shot.</div>')+
@@ -599,7 +645,7 @@ if(typeof document!=='undefined'){
         '<button type="button" '+ownerPillsAttr+' data-dose-step="1"'+(pills>=16?' disabled':'')+'>+</button></div></div></div>';
       const totalPills=bottles*pills;
       const amounts=owner.kind==='mix'
-        ?owner.targets.map(t=>'<div>'+nm(t.k)+'</div><strong>'+rd(t.amount/totalPills)+'u</strong>').join('')
+        ?owner.targets.map(t=>'<div>'+nm(t.k)+'</div><strong>'+rd(get(owner,t.k)/totalPills)+'u <span class="mu">('+rd(t.amount/totalPills)+'u)</span></strong>').join('')
         :owner.L.map(([k,v])=>'<div>'+nm(k)+'</div><strong>'+rd(v/totalPills)+'u</strong>').join('');
       readout='<div class="analyzer-section"><h4>AMOUNT PER PILL</h4>'+
         ((owner.kind==='mix'?owner.targets.length:owner.L.length)?'<div class="analyzer-amounts">'+amounts+'</div>':'<div class="mu">Add chemicals to calculate the amount in each pill.</div>')+
@@ -704,13 +750,22 @@ if(typeof document!=='undefined'){
         '<input type="number" min="1" step="1" value="'+target.amount+'" data-mix-target="'+mi+'" data-mix-key="'+esc(target.k)+'" aria-label="'+esc(nm(target.k))+' target amount">'+
         '<button type="button" class="mix-remove" data-mix-remove="'+mi+'" data-mix-key="'+esc(target.k)+'" aria-label="Remove '+esc(nm(target.k))+'">×</button></div>';
       }).join(''):'';
+      const saveName=(mix.saveDraftName||mix.libraryName||mix.n).trim()||mix.n;
+      const nameMatch=mixLibrary.find(saved=>saved.name.toLocaleLowerCase()===saveName.toLocaleLowerCase());
+      const saveConfirmActive=!!(nameMatch&&mix.saveConfirm?.expiresAt>Date.now()&&mix.saveConfirm.id===nameMatch.id&&mix.saveConfirm.name===saveName.toLocaleLowerCase()&&mix.saveConfirm.signature===mixStateSignature(mix));
+      const selectedLibraryId=mix.librarySelectionId!==undefined?mix.librarySelectionId:(mix.libraryId||'');
+      const loadConfirmActive=!!(mixLibrary.some(saved=>saved.id===selectedLibraryId)&&mix.loadConfirm?.expiresAt>Date.now()&&mix.loadConfirm.id===selectedLibraryId&&mix.loadConfirm.signature===mixStateSignature(mix)&&mixHasUnsavedChanges(mix));
+      const deleteConfirmActive=!!(mixLibrary.some(saved=>saved.id===selectedLibraryId)&&mix.deleteConfirm?.expiresAt>Date.now()&&mix.deleteConfirm.id===selectedLibraryId);
+      const savedMixOptions=mixLibrary.map(saved=>'<option value="'+esc(saved.id)+'"'+(saved.id===selectedLibraryId?' selected':'')+'>'+esc(saved.name)+'</option>').join('');
       return '<div class="card mix-card"><div class="top"><h3>'+esc(mix.n.toUpperCase())+'</h3>'+
         '<select class="size-select" data-mix-size="'+mi+'" aria-label="'+esc(mix.n)+' container">'+SIZE_OPTIONS.map(x=>'<option value="'+x.value+'"'+(x===selected?' selected':'')+'>'+x.label+'</option>').join('')+'<option value="remove-mix">Remove Mix</option></select></div>'+
         '<div class="mix-volume-meter" title="'+rd(actual)+'u currently filled · '+rd(total)+'u target · '+mix.cap+'u container">'+
           (targetPercent>0?'<i class="mix-volume-target" style="left:'+targetPercent+'%"></i>':'')+
           '<i class="mix-volume-content" style="width:'+contentPercent+'%"></i>'+
         '</div>'+
-        '<div class="top"><span class="mu">'+rd(actual)+'u / '+mix.cap+'u</span><span class="mu">'+contentPercent.toFixed(0)+'% FULL</span></div>'+
+        '<div class="top"><span class="mu">'+rd(actual)+'u ('+rd(total)+'u) / '+mix.cap+'u</span><span class="mu">'+contentPercent.toFixed(0)+'% ('+targetPercent.toFixed(0)+'%) FULL</span></div>'+
+        '<div class="mix-library-controls"><input type="text" maxlength="60" value="'+esc(saveName)+'" data-mix-save-name="'+mi+'" aria-label="Saved name for '+esc(mix.n)+'"><button type="button" class="mix-save-button'+(saveConfirmActive?' target-discard':'')+'" data-mix-save="'+mi+'">'+(saveConfirmActive?'CONFIRM':'SAVE')+'</button></div>'+
+        '<div class="mix-library-controls"><select data-mix-library="'+mi+'" aria-label="Saved mixes for '+esc(mix.n)+'"><option value=""'+(selectedLibraryId?'':' selected')+'>'+(mixLibrary.length?'SAVED MIXES':'NO SAVED MIXES')+'</option>'+savedMixOptions+'</select><button type="button" class="mix-load-button'+(loadConfirmActive?' target-discard':'')+'" data-mix-load="'+mi+'"'+(mixLibrary.length?'':' disabled')+'>'+(loadConfirmActive?'CONFIRM':'LOAD')+'</button><button type="button" class="mix-delete-button'+(deleteConfirmActive?' target-discard':'')+'" data-mix-delete="'+mi+'"'+(selectedLibraryId?'':' disabled')+'>'+(deleteConfirmActive?'CONFIRM':'DELETE')+'</button></div>'+
         '<div class="mix-controls"><select data-mix-chemical="'+mi+'" aria-label="Chemical for '+esc(mix.n)+'"><option value="">ADD CHEMICAL</option>'+chemicalOptions+'</select>'+
         '<input type="number" min="1" step="1" value="1" data-mix-amount="'+mi+'" aria-label="Target amount"><button type="button" data-mix-add="'+mi+'">ADD</button></div>'+
         '<div class="mix-target-list">'+rows+'</div>'+
@@ -757,9 +812,9 @@ if(typeof document!=='undefined'){
     h+=renderContainer(0);
     h+='</section>';
     h+=renderTarget();
-    h+='</div><aside class="stash-col">'+renderStashColumn()+'</aside>';
     h+='<div class="card history-card"><div class="top"><h3>HISTORY</h3><button class="sm" id="hc"'+(H.length?'':' disabled')+'>CLEAR HISTORY</button></div><div class="hist">'+
       (H.length?H.slice().reverse().map(e=>'<div class="h '+e.t+'">'+e.h+'</div>').join(''):'<div class="mu">Nothing yet.</div>')+'</div></div></div>';
+    h+='<aside class="stash-col">'+renderStashColumn()+'</aside></div>';
     h+='<footer class="legal-footer">'+
       '<h3>PROJECT, COPYRIGHT &amp; LICENSE</h3>'+
       '<p><strong>Unofficial fan-made project.</strong> This Chemical Dispenser Simulator is not affiliated with, endorsed by, or sponsored by CM-SS13 or its developers.</p>'+
@@ -775,7 +830,7 @@ if(typeof document!=='undefined'){
   }
 
   $('#app').onclick=e=>{
-    const d=e.target.closest('[data-as],[data-chem],[data-c][data-k][data-rm],[data-pour],[data-target],[data-stash-dose-mode],[data-mix-dose-mode],[data-stash-shot-step],[data-mix-shot-step],[data-stash-bottles-step],[data-mix-bottles-step],[data-stash-pills-step],[data-mix-pills-step],[data-pin],[data-pin-toggle],[data-unpin],[data-heater-toggle],[data-heater-step],[data-mix-add],[data-mix-remove],[data-mix-remove-all],#add-stash,#add-mix,#cp,#hc');
+    const d=e.target.closest('[data-as],[data-chem],[data-c][data-k][data-rm],[data-pour],[data-target],[data-stash-dose-mode],[data-mix-dose-mode],[data-stash-shot-step],[data-mix-shot-step],[data-stash-bottles-step],[data-mix-bottles-step],[data-stash-pills-step],[data-mix-pills-step],[data-pin],[data-pin-toggle],[data-unpin],[data-heater-toggle],[data-heater-step],[data-mix-save],[data-mix-load],[data-mix-delete],[data-mix-add],[data-mix-remove],[data-mix-remove-all],#add-stash,#add-mix,#cp,#hc');
     if(!d)return;const a=d.dataset;
     if(a.pour===undefined)pendingEmpty=-1;
     if(a.target!==undefined){tg=a.target==='-1'?-1:a.target.indexOf('mix:')===0?a.target:Number(a.target);draw();return;}
@@ -828,8 +883,89 @@ if(typeof document!=='undefined'){
     }
     else if(d.id==='add-mix'){
       if(M.length>=MAX_MIXES)return;
-      const mix={n:'Mix '+(M.length+1),sizeId:'beaker-60',cap:60,kind:'mix',L:[],targets:[],error:'',doseMode:'shot',shotVolume:1,doseBottles:1,dosePills:1};
+      const mix={n:'Mix '+(M.length+1),saveDraftName:suggestedMixName(),sizeId:'beaker-60',cap:60,kind:'mix',L:[],targets:[],error:'',doseMode:'shot',shotVolume:1,doseBottles:1,dosePills:1};
       M.push(mix);log('t',mix.n+' added');
+    }
+    else if(a.mixSave!==undefined){
+      const mi=Number(a.mixSave),mix=M[mi],card=d.closest('.mix-card');
+      const name=(card?.querySelector('[data-mix-save-name="'+mi+'"]')?.value||'').trim().slice(0,60)||mix?.n;
+      if(mix&&name){
+        const nameKey=name.toLocaleLowerCase();
+        const duplicateIndex=mixLibrary.findIndex(saved=>saved.name.toLocaleLowerCase()===nameKey);
+        const signature=mixStateSignature(mix);
+        const confirmed=duplicateIndex>=0&&mix.saveConfirm?.expiresAt>Date.now()&&mix.saveConfirm.id===mixLibrary[duplicateIndex].id&&mix.saveConfirm.name===nameKey&&mix.saveConfirm.signature===signature;
+        mix.saveDraftName=name;
+        if(duplicateIndex>=0&&!confirmed){
+          armMixConfirmation(mix,'saveConfirm',{id:mixLibrary[duplicateIndex].id,name:nameKey,signature});
+          log('t','A mix named '+esc(name)+' already exists. Click CONFIRM to overwrite it.');
+        }else{
+          let id;
+          if(duplicateIndex>=0)id=mixLibrary[duplicateIndex].id;
+          else do{id='mix-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}while(mixLibrary.some(saved=>saved.id===id));
+          const saved={id,name,sizeId:mix.sizeId,targets:mix.targets.map(target=>({k:target.k,amount:target.amount})),L:mix.L.map(([k,v])=>[k,v]),doseMode:mix.doseMode,shotVolume:mix.shotVolume,doseBottles:mix.doseBottles,dosePills:mix.dosePills};
+          const previousLibrary=mixLibrary;
+          mixLibrary=previousLibrary.slice();
+          if(duplicateIndex>=0)mixLibrary[duplicateIndex]=saved;else mixLibrary.push(saved);
+          const stored=persistMixLibrary();
+          if(stored){
+            mix.libraryId=id;mix.libraryName=name;mix.librarySelectionId=id;
+            mix.saveConfirm=null;mix.loadConfirm=null;
+          }else mixLibrary=previousLibrary;
+          log('t',stored?'Saved '+esc(name)+' to the mix library':'<span class="wr">Could not save '+esc(name)+'; browser storage is unavailable</span>');
+        }
+      }
+    }
+    else if(a.mixLoad!==undefined){
+      const mi=Number(a.mixLoad),mix=M[mi];
+      const selectedId=mix?.librarySelectionId!==undefined?mix.librarySelectionId:(mix?.libraryId||'');
+      const saved=mixLibrary.find(entry=>entry.id===selectedId);
+      if(!mix||!saved)log('t','Select a saved mix to load');
+      else{
+        const signature=mixStateSignature(mix);
+        const dirty=mixHasUnsavedChanges(mix);
+        const confirmed=mix.loadConfirm?.expiresAt>Date.now()&&mix.loadConfirm.id===saved.id&&mix.loadConfirm.signature===signature&&dirty;
+        if(dirty&&!confirmed){
+          armMixConfirmation(mix,'loadConfirm',{id:saved.id,signature});
+          log('t','Loading '+esc(saved.name)+' will replace unsaved changes. Click CONFIRM to continue.');
+        }else{
+          const size=SIZE_OPTIONS.find(option=>option.value===saved.sizeId);
+          mix.sizeId=saved.sizeId;mix.cap=size.capacity;mix.targets=saved.targets.map(target=>({k:target.k,amount:target.amount}));mix.L=saved.L.map(([k,v])=>[k,v]);
+          mix.doseMode=saved.doseMode;mix.shotVolume=saved.shotVolume;mix.doseBottles=saved.doseBottles;mix.dosePills=saved.dosePills;
+          mix.libraryId=saved.id;mix.libraryName=saved.name;mix.saveDraftName=saved.name;mix.librarySelectionId=saved.id;
+          mix.saveConfirm=null;mix.loadConfirm=null;mix.error=mixReactionError(mix);
+          log('t','Loaded '+esc(saved.name)+' into '+mix.n);
+        }
+      }
+    }
+    else if(a.mixDelete!==undefined){
+      const mi=Number(a.mixDelete),mix=M[mi];
+      const selectedId=mix?.librarySelectionId!==undefined?mix.librarySelectionId:(mix?.libraryId||'');
+      const saved=mixLibrary.find(entry=>entry.id===selectedId);
+      if(!saved)log('t','Select a saved mix to delete');
+      else{
+        const confirmed=mix.deleteConfirm?.expiresAt>Date.now()&&mix.deleteConfirm.id===saved.id;
+        if(!confirmed){
+          armMixConfirmation(mix,'deleteConfirm',{id:saved.id});
+          log('t','Delete '+esc(saved.name)+' from the mix library? Click CONFIRM to continue.');
+        }else{
+          const previousLibrary=mixLibrary;
+          mixLibrary=previousLibrary.filter(entry=>entry.id!==saved.id);
+          const stored=persistMixLibrary();
+          if(stored){
+            M.forEach(item=>{
+              if(item.librarySelectionId===saved.id)item.librarySelectionId='';
+              if(item.libraryId===saved.id){item.libraryId=null;item.libraryName=null;}
+              if(item.deleteConfirm?.id===saved.id)item.deleteConfirm=null;
+              if(item.loadConfirm?.id===saved.id)item.loadConfirm=null;
+              if(item.saveConfirm?.id===saved.id)item.saveConfirm=null;
+            });
+            log('t','Deleted '+esc(saved.name)+' from the mix library');
+          }else{
+            mixLibrary=previousLibrary;
+            log('t','<span class="wr">Could not delete '+esc(saved.name)+'; browser storage is unavailable</span>');
+          }
+        }
+      }
     }
     else if(a.mixRemoveAll!==undefined){
       const removed=M[Number(a.mixRemoveAll)];
@@ -871,6 +1007,14 @@ if(typeof document!=='undefined'){
     else if(d.id==='hc'){H=[];}
     draw();
   };
+  $('#app').oninput=e=>{
+    if(e.target.dataset.mixSaveName===undefined)return;
+    const mi=Number(e.target.dataset.mixSaveName),mix=M[mi];
+    if(!mix)return;
+    mix.saveDraftName=e.target.value;mix.saveConfirm=null;
+    const button=e.target.closest('.mix-card')?.querySelector('[data-mix-save="'+mi+'"]');
+    if(button){button.textContent='SAVE';button.classList.remove('target-discard');}
+  };
   $('#creative-toggle').onclick=()=>{
     pendingEmpty=-1;
     creativeMode=!creativeMode;log('t','Creative Mode '+(creativeMode?'enabled':'disabled'));draw();drawCreativeMenu();
@@ -888,6 +1032,11 @@ if(typeof document!=='undefined'){
     draw();drawCreativeMenu();
   };
   $('#app').onchange=e=>{
+    if(e.target.dataset.mixLibrary!==undefined){
+      const mi=Number(e.target.dataset.mixLibrary),mix=M[mi];
+      if(mix){mix.librarySelectionId=e.target.value;mix.loadConfirm=null;mix.deleteConfirm=null;draw();}
+      return;
+    }
     if(e.target.dataset.mixSize!==undefined){
       const mi=Number(e.target.dataset.mixSize),mix=M[mi];
       if(e.target.value==='remove-mix'){
