@@ -75,6 +75,23 @@ button:disabled{opacity:.32;cursor:default}
 .chem-dot[data-chem="kelotane"]{background:#fff259;border-color:#b9a91d}
 .chem-dot[data-chem="oxycodone"]{background:#22ea9d;border-color:#23aeb7}
 .chem-dot[data-chem="peridaxon"]{background:#3d2f3f;border-color:#3e3045}
+.chem-dot[data-chem="adrenaline"]{background:#ffffff;border-color:#a6a6a6}
+.chem-dot[data-chem="alkysine"]{background:#ffffe3}
+.chem-dot[data-chem="imidazoline"]{background:#ffe9ff}
+.chem-dot[data-chem="tricordrazine"]{background:#ff9a34}
+.chem-dot[data-chem="stoxin"]{background:#facff6}
+.chem-dot[data-chem="coagulex"]{background:#851616}
+.chem-dot[data-chem="ketamine"]{background:#646ea2}
+.chem-dot[data-chem="diethylamine"]{background:#5a3b2b}
+.chem-dot[data-chem="ammonia"]{background:#454535}
+.chem-dot[data-chem="meralyne"]{background:#b10000}
+.chem-dot[data-chem="dermaline"]{background:#ffc52f}
+.chem-dot[data-chem="dexalinp"]{background:#585fff}
+.chem-dot[data-chem="arithrazine"]{background:#428d2e}
+.chem-dot[data-chem="chloralhydrate"]{background:#01018d}
+.chem-dot[data-chem="ethylredoxrazine"]{background:#5d4e46}
+.chem-dot[data-chem="paracetamol"]{background:#ee66ff}
+.base-chemicals .chem-dot{display:none}
 .chem-list{margin-top:7px;border-top:1px solid var(--bd)}
 .chem-row{padding:7px 0;border-bottom:1px solid var(--bd)}.chem-row:last-child{border-bottom:0}
 .chem-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
@@ -130,8 +147,8 @@ button:disabled{opacity:.32;cursor:default}
 .dosing-setting .analyzer-controls{display:flex;flex:0 1 auto;align-items:center;gap:2px;width:max-content;max-width:100%;min-width:0;margin:0;padding:2px;border:1px solid var(--bd);border-radius:6px}
 .dosing-setting .analyzer-controls button{flex:0 0 auto;padding:2px 6px;font-size:12px;line-height:1.2}
 .dosing-setting .analyzer-controls output{min-width:48px;text-align:center}
-.analysis-mode{display:inline-flex;flex:0 0 auto;gap:0;min-width:156px;height:36px;box-sizing:border-box;overflow:hidden;border:1px solid var(--bd);border-radius:7px;background:var(--cd)}
-.analysis-mode button{flex:1;min-width:0;height:100%;padding:6px 12px;border:0;border-radius:0;font-size:12px;font-weight:800;letter-spacing:.04em;line-height:1.2}
+.analysis-mode{display:inline-flex;flex:0 0 auto;gap:0;min-width:156px;height:28px;box-sizing:border-box;overflow:hidden;border:1px solid var(--bd);border-radius:7px;background:var(--cd)}
+.analysis-mode button{flex:1;min-width:0;height:26px;box-sizing:border-box;padding:4px 12px;border:0;border-radius:0;font-size:12px;font-weight:800;letter-spacing:.04em;line-height:1.2}
 .analysis-mode button+button{border-left:1px solid var(--bd)}
 .analyzer-section{margin-top:9px;padding-top:8px;border-top:1px solid var(--bd)}
 .analyzer-section h4{margin:0 0 6px;font-size:12px}
@@ -173,7 +190,8 @@ button:disabled{opacity:.32;cursor:default}
 .analyzer-panel button,.analyzer-panel select{background:#faf8fe;border-color:#d8cde7;color:#3b3348}
 .dosing-panel .analysis-mode button{border:0}
 .dosing-panel .analysis-mode button+button{border-left:1px solid #cbd4e4}
-.dosing-panel .analysis-mode button.on{background:var(--ac);color:var(--on);box-shadow:inset 0 0 0 2px var(--ac)}
+.dosing-panel .analysis-mode button.on,
+.dosing-panel .analysis-mode button[aria-pressed="true"]{height:26px!important;background:#6f8fb8!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .analyzer-panel .analyzer-controls,.analyzer-panel .analyzer-section,.analyzer-panel .chem-list,.analyzer-panel .chem-row,.analyzer-panel .destination{border-color:#d8cde7}
 .dosing-panel{background:#edf1f8;border-color:#c5cfe1;color:#30394a}
 .dosing-panel h3{color:#4b5e7d}
@@ -404,7 +422,7 @@ if(typeof document!=='undefined'){
   document.body.appendChild(flashLayer);
   document.addEventListener('click',e=>{
     const button=e.target.closest('button');
-    if(!button||button.disabled)return;
+    if(!button||button.disabled||!button.matches('[data-chem],[data-pin],[data-as],[data-rm]'))return;
     const rect=button.getBoundingClientRect();
     flashLayer.style.left=rect.left+'px';
     flashLayer.style.top=rect.top+'px';
@@ -568,7 +586,7 @@ if(typeof document!=='undefined'){
 
     h+='<section class="dispense-panel"><h3 class="dispense-title">DISPENSE</h3>';
     h+='<div class="dispense-block dispense-amount"><div class="mu">AMOUNT PER CLICK</div><div class="bar lbl">'+sz(ADD_QTY,addSz,'as')+'</div></div>';
-    h+='<div class="dispense-block"><h4>BASE CHEMICALS</h4>'+renderChemButtons(DISPENSER_CHEMS,'chem')+'</div>';
+    h+='<div class="dispense-block base-chemicals"><h4>BASE CHEMICALS</h4>'+renderChemButtons(DISPENSER_CHEMS,'chem')+'</div>';
     h+='<div class="dispense-block"><h4>SHOP</h4>'+renderChemButtons(SHOP_CHEMS,'chem')+'</div>';
     h+='<div class="dispense-block"><h4>WEY-CHEM PLUS</h4>'+renderChemButtons(PREMIXED_CHEMS,'chem')+'</div>';
     h+=renderPinned();
